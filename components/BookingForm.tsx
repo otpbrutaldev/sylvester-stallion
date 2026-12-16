@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { SLOTS, nextSlotFromNow } from "@/lib/site";import { TIER_META, TIERS, type BookingTier } from "@/lib/types";
+import { SLOTS, nextSlotFromNow } from "@/lib/site";
+import { TIER_META, TIERS, type BookingTier } from "@/lib/types";
 
 type Fields = Record<string, string>;
 

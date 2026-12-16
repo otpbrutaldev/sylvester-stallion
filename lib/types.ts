@@ -96,3 +96,7 @@ export const TIER_META: Record<
     ],
   },
 };
+
+/** Single source of tier order. Anything that lists tiers reads this. */
+export const TIERS: BookingTier[] = ["standard", "premium", "vip"];
+

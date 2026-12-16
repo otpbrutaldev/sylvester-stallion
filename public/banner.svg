@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-label="Sylvester Stallion banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07070a"/>
+      <stop offset="0.45" stop-color="#12141c"/>
+      <stop offset="1" stop-color="#1a1d28"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.28" r="0.62">
+      <stop offset="0" stop-color="#c8a24a" stop-opacity="0.45"/>
+      <stop offset="0.55" stop-color="#c8a24a" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#c8a24a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8cf8a"/>
+      <stop offset="0.5" stop-color="#c8a24a"/>
+      <stop offset="1" stop-color="#8a6a22"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b3140"/>
+      <stop offset="1" stop-color="#0d0f15"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="none"/>
+      <circle cx="1" cy="1" r="0.55" fill="#ffffff" fill-opacity="0.035"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="520" fill="url(#bg)"/>
+  <rect width="1600" height="520" fill="url(#glow)"/>
+  <rect width="1600" height="520" fill="url(#grain)"/>
+
+  <!-- silhouette: shoulders + head, abstract, no likeness -->
+  <g opacity="0.9">
+    <path d="M1180 520 C1180 430 1230 372 1300 350 L1300 300 C1268 284 1250 248 1250 208 C1250 152 1298 108 1352 108 C1406 108 1454 152 1454 208 C1454 248 1436 284 1404 300 L1404 350 C1478 372 1524 430 1524 520 Z" fill="url(#steel)"/>
+    <path d="M1352 108 C1406 108 1454 152 1454 208 C1454 236 1445 262 1430 282 L1416 274 C1430 256 1438 233 1438 208 C1438 158 1400 124 1352 124 C1304 124 1266 158 1266 208 C1266 233 1274 256 1288 274 L1274 282 C1259 262 1250 236 1250 208 C1250 152 1298 108 1352 108 Z" fill="#c8a24a" fill-opacity="0.35"/>
+  </g>
+
+  <!-- rings -->
+  <g fill="none" stroke="#c8a24a" stroke-opacity="0.16">
+    <circle cx="1352" cy="220" r="270"/>
+    <circle cx="1352" cy="220" r="330" stroke-dasharray="2 10"/>
+    <circle cx="1352" cy="220" r="410" stroke-opacity="0.08"/>
+  </g>
+
+  <!-- left rail -->
+  <rect x="80" y="96" width="6" height="72" fill="url(#gold)"/>
+
+  <text x="112" y="130" font-family="Georgia, 'Times New Roman', serif" font-size="20" letter-spacing="9" fill="#c8a24a" fill-opacity="0.9">EST. 2019 · THE BENCH</text>
+
+  <text x="108" y="248" font-family="Georgia, 'Times New Roman', serif" font-size="104" font-weight="700" fill="#f4efe2">SYLVESTER</text>
+  <text x="108" y="352" font-family="Georgia, 'Times New Roman', serif" font-size="104" font-weight="700" fill="url(#gold)">STALLION</text>
+
+  <text x="114" y="404" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="4" fill="#9aa1b2">BOOKINGS · MEET &amp; GREET · PRIVATE CHAT · GIVEAWAYS</text>
+
+  <g transform="translate(114 436)">
+    <rect width="230" height="46" rx="23" fill="none" stroke="#c8a24a" stroke-opacity="0.55"/>
+    <circle cx="28" cy="23" r="5" fill="#c8a24a"/>
+    <text x="48" y="30" font-family="Helvetica, Arial, sans-serif" font-size="15" letter-spacing="2" fill="#e8cf8a">TAKING BOOKINGS</text>
+  </g>
+
+  <!-- bottom rule -->
+  <rect x="0" y="514" width="1600" height="6" fill="url(#gold)" opacity="0.6"/>
+</svg>

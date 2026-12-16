@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
   const b = body as Record<string, unknown>;
-  const username = str(b.username, 80);
+  const username = str(b.username, 80).toLowerCase();
   const password = str(b.password, 200);
 
   if (!username || !password) {
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "bad_credentials" }, { status: 401 });
   }
 
-  const { token, expiresAt } = await createSession();
+  const { token, expiresAt } = createSession();
   setSessionCookie(token, expiresAt);
   return NextResponse.json({ ok: true, expiresAt });
 }

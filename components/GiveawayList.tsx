@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { Dict, Locale } from "@/lib/i18n";
 
 export interface PublicGiveaway {
   id: string;
@@ -15,11 +16,11 @@ export interface PublicGiveaway {
 
 type Fields = Record<string, string>;
 
-function when(iso: string) {
+function when(iso: string, locale: Locale) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? iso
-    : d.toLocaleString("en-US", {
+    : d.toLocaleString(locale === "es" ? "es-ES" : "en-US", {
         month: "short",
         day: "numeric",
         hour: "numeric",
@@ -27,12 +28,12 @@ function when(iso: string) {
       });
 }
 
-export function GiveawayList({ items }: { items: PublicGiveaway[] }) {
+export function GiveawayList({ items, t, locale }: { items: PublicGiveaway[]; t: Dict; locale: Locale }) {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [entered, setEntered] = useState<Record<string, boolean>>({});
 
   if (items.length === 0) {
-    return <div className="card muted">No draws on the board. The next one drops soon.</div>;
+    return <div className="card muted">{t.giveaways.none}</div>;
   }
 
   return (
@@ -43,6 +44,8 @@ export function GiveawayList({ items }: { items: PublicGiveaway[] }) {
           g={g}
           count={counts[g.id] ?? g.entries}
           entered={Boolean(entered[g.id])}
+          t={t}
+          locale={locale}
           onEntered={(n) => {
             setCounts((c) => ({ ...c, [g.id]: n }));
             setEntered((c) => ({ ...c, [g.id]: true }));
@@ -57,11 +60,15 @@ function GiveawayCard({
   g,
   count,
   entered,
+  t,
+  locale,
   onEntered,
 }: {
   g: PublicGiveaway;
   count: number;
   entered: boolean;
+  t: Dict;
+  locale: Locale;
   onEntered: (n: number) => void;
 }) {
   const [name, setName] = useState("");
@@ -86,16 +93,16 @@ function GiveawayCard({
         setFields(json.fields ?? {});
         setError(
           json.error === "duplicate"
-            ? "That email is already in."
+            ? t.giveaways.duplicate
             : json.error === "closed"
-              ? "This draw just closed."
-              : "Could not enter. Try again.",
+              ? t.giveaways.closedNow
+              : t.giveaways.enterFail,
         );
         return;
       }
       onEntered(json.entries);
     } catch {
-      setError("Network error. Try again.");
+      setError(t.booking.network);
     } finally {
       setBusy(false);
     }
@@ -120,17 +127,17 @@ function GiveawayCard({
             <p className="muted mt-1">{g.prize}</p>
           </div>
           <span className={`chip ${g.closed ? "!text-white/40" : "!text-gold-300"}`}>
-            {g.closed ? "Closed" : `${count} in`}
+            {g.closed ? t.common.closed : `${count} ${t.common.entries}`}
           </span>
         </div>
 
         <div className="mt-3 text-[11px] uppercase tracking-wider text-white/35">
-          {g.closed ? "Closed" : `Closes ${when(g.closesAt)}`}
+          {g.closed ? t.common.closed : `${t.home.closes} ${when(g.closesAt, locale)}`}
         </div>
 
         {g.winner && (
           <div className="mt-4 rounded-lg border border-gold-500/30 bg-gold-500/10 px-4 py-3 text-sm text-gold-300">
-            Winner: {g.winner}
+            {t.common.winner}: {g.winner}
           </div>
         )}
 
@@ -140,7 +147,7 @@ function GiveawayCard({
               <div>
                 <input
                   className="input"
-                  placeholder="Name"
+                  placeholder={t.common.name}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -151,7 +158,7 @@ function GiveawayCard({
                 <input
                   className="input"
                   type="email"
-                  placeholder="Email"
+                  placeholder={t.common.email}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -161,14 +168,14 @@ function GiveawayCard({
             </div>
             {error && <p className="text-xs text-ember-500">{error}</p>}
             <button type="submit" className="btn-gold w-full !py-2.5" disabled={busy}>
-              {busy ? "Entering…" : "Enter free"}
+              {busy ? t.giveaways.entering : t.giveaways.enterFree}
             </button>
           </form>
         )}
 
         {entered && (
           <div className="mt-4 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70">
-            You&apos;re in. Winner is drawn when the timer ends.
+            {t.giveaways.youAreIn}
           </div>
         )}
       </div>

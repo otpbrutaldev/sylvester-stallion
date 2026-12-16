@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { ChatMessage, ChatThread } from "@/lib/types";
+import type { Dict } from "@/lib/i18n";
 
 type Fields = Record<string, string>;
 const KEY = "ss_thread";
 
-export function ChatClient() {
+export function ChatClient({ t }: { t: Dict }) {
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [name, setName] = useState("");
@@ -31,11 +32,11 @@ export function ChatClient() {
       setThread(json.thread);
       setMessages(json.messages);
     } catch {
-      setError("Could not load the thread.");
+      setError(t.chat.loadFail);
     } finally {
       setReady(true);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const id = localStorage.getItem(KEY);
@@ -46,8 +47,8 @@ export function ChatClient() {
   useEffect(() => {
     const id = thread?.id;
     if (!id) return;
-    const t = setInterval(() => void load(id), 8000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => void load(id), 8000);
+    return () => clearInterval(timer);
   }, [thread?.id, load]);
 
   useEffect(() => {
@@ -68,14 +69,14 @@ export function ChatClient() {
       const json = await res.json();
       if (!res.ok) {
         setFields(json.fields ?? {});
-        setError("Check the highlighted fields.");
+        setError(t.booking.checkFields);
         return;
       }
       localStorage.setItem(KEY, json.thread.id);
       setThread(json.thread);
       await load(json.thread.id);
     } catch {
-      setError("Network error. Try again.");
+      setError(t.booking.network);
     } finally {
       setBusy(false);
     }
@@ -93,13 +94,13 @@ export function ChatClient() {
         body: JSON.stringify({ threadId: thread.id, body }),
       });
       if (!res.ok) {
-        setError("Message did not send. Try again.");
+        setError(t.chat.sendFail);
         return;
       }
       setBody("");
       await load(thread.id);
     } catch {
-      setError("Network error. Try again.");
+      setError(t.booking.network);
     } finally {
       setBusy(false);
     }
@@ -113,36 +114,36 @@ export function ChatClient() {
   }
 
   if (!ready) {
-    return <div className="card muted">Loading the desk…</div>;
+    return <div className="card muted">{t.chat.loading}</div>;
   }
 
   if (!thread) {
     return (
       <form onSubmit={openThread} className="card space-y-5">
         <div>
-          <h2 className="h2">Open a thread</h2>
-          <p className="muted mt-1">Private. One thread per person. Replies within 24h.</p>
+          <h2 className="h2">{t.chat.openTitle}</h2>
+          <p className="muted mt-1">{t.chat.openSub}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="c-name">Name</label>
+            <label className="label" htmlFor="c-name">{t.common.name}</label>
             <input id="c-name" className="input" value={name} onChange={(e) => setName(e.target.value)} required />
             {fields.name && <p className="err">{fields.name}</p>}
           </div>
           <div>
-            <label className="label" htmlFor="c-email">Email</label>
+            <label className="label" htmlFor="c-email">{t.common.email}</label>
             <input id="c-email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
             {fields.email && <p className="err">{fields.email}</p>}
           </div>
         </div>
         <div>
-          <label className="label" htmlFor="c-topic">Topic</label>
-          <textarea id="c-topic" className="input min-h-[100px] resize-y" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="What's on your mind?" maxLength={300} required />
+          <label className="label" htmlFor="c-topic">{t.chat.topic}</label>
+          <textarea id="c-topic" className="input min-h-[100px] resize-y" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t.chat.topicPlaceholder} maxLength={300} required />
           {fields.topic && <p className="err">{fields.topic}</p>}
         </div>
         {error && <p className="rounded-lg border border-ember-500/40 bg-ember-500/10 px-4 py-3 text-sm text-ember-500">{error}</p>}
         <button type="submit" className="btn-gold w-full" disabled={busy}>
-          {busy ? "Opening…" : "Open thread"}
+          {busy ? t.chat.opening : t.chat.open}
         </button>
       </form>
     );
@@ -154,16 +155,16 @@ export function ChatClient() {
         <div>
           <div className="text-sm font-semibold text-white">{thread.topic}</div>
           <div className="text-[11px] text-white/35">
-            Thread {thread.id} · {thread.name}
+            {thread.id} · {thread.name}
           </div>
         </div>
         <button type="button" onClick={leave} className="text-xs text-white/40 hover:text-white">
-          Leave
+          {t.chat.leave}
         </button>
       </div>
 
       <div className="flex h-[420px] flex-col gap-3 overflow-y-auto px-5 py-5">
-        {messages.length === 0 && <div className="muted">No messages yet.</div>}
+        {messages.length === 0 && <div className="muted">{t.chat.noMessages}</div>}
         {messages.map((m) => {
           const mine = m.from === "fan";
           return (
@@ -193,11 +194,11 @@ export function ChatClient() {
           className="input"
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Type a message…"
+          placeholder={t.chat.placeholder}
           maxLength={4000}
         />
         <button type="submit" className="btn-gold shrink-0" disabled={busy || body.trim().length === 0}>
-          Send
+          {t.common.send}
         </button>
       </form>
       {error && <p className="px-5 pb-3 text-xs text-ember-500">{error}</p>}

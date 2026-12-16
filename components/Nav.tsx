@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { LocaleToggle } from "./LocaleToggle";
+import type { Dict, Locale } from "@/lib/i18n";
 
-const LINKS = [
-  { href: "/", label: "Dashboard" },
-  { href: "/booking", label: "Booking" },
-  { href: "/meet-greet", label: "Meet & Greet" },
-  { href: "/chat", label: "Private Chat" },
-  { href: "/giveaways", label: "Giveaways" },
-];
-
-export function Nav() {
+export function Nav({ locale, t }: { locale: Locale; t: Dict }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  const links = [
+    { href: "/", label: t.nav.dashboard },
+    { href: "/booking", label: t.nav.booking },
+    { href: "/meet-greet", label: t.nav.meet },
+    { href: "/chat", label: t.nav.chat },
+    { href: "/giveaways", label: t.nav.giveaways },
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-950/80 backdrop-blur-xl">
@@ -34,7 +36,7 @@ export function Nav() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {LINKS.map((l) => {
+          {links.map((l) => {
             const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
             return (
               <Link
@@ -51,31 +53,35 @@ export function Nav() {
               </Link>
             );
           })}
+          <LocaleToggle initial={locale} />
           <Link href="/booking" className="btn-gold ml-2 !px-4 !py-2">
-            Book now
+            {t.nav.book}
           </Link>
         </nav>
 
-        <button
-          type="button"
-          aria-label="Toggle menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-lg border border-white/15 text-white md:hidden"
-        >
-          <span className="sr-only">Menu</span>
-          <div className="space-y-1.5">
-            <span className={`block h-0.5 w-5 bg-current transition ${open ? "translate-y-2 rotate-45" : ""}`} />
-            <span className={`block h-0.5 w-5 bg-current transition ${open ? "opacity-0" : ""}`} />
-            <span className={`block h-0.5 w-5 bg-current transition ${open ? "-translate-y-2 -rotate-45" : ""}`} />
-          </div>
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <LocaleToggle initial={locale} />
+          <button
+            type="button"
+            aria-label={t.nav.menu}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="grid h-10 w-10 place-items-center rounded-lg border border-white/15 text-white"
+          >
+            <span className="sr-only">{t.nav.menu}</span>
+            <div className="space-y-1.5">
+              <span className={`block h-0.5 w-5 bg-current transition ${open ? "translate-y-2 rotate-45" : ""}`} />
+              <span className={`block h-0.5 w-5 bg-current transition ${open ? "opacity-0" : ""}`} />
+              <span className={`block h-0.5 w-5 bg-current transition ${open ? "-translate-y-2 -rotate-45" : ""}`} />
+            </div>
+          </button>
+        </div>
       </div>
 
       {open && (
         <div className="border-t border-white/10 bg-ink-950 md:hidden">
           <nav className="wrap flex flex-col py-2">
-            {LINKS.map((l) => (
+            {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}

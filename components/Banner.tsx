@@ -16,7 +16,13 @@ export function Banner({ src = "/banner.jpg" }: { src?: string }) {
 }
 
 /** Portrait hero panel used on the dashboard. */
-export function PortraitBanner({ src = "/banner.jpg" }: { src?: string }) {
+export function PortraitBanner({
+  src = "/banner.jpg",
+  note = "Bookings open · EST",
+}: {
+  src?: string;
+  note?: string;
+}) {
   return (
     <div className="relative h-full min-h-[380px] overflow-hidden rounded-2xl border border-white/10 shadow-bench">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -33,7 +39,7 @@ export function PortraitBanner({ src = "/banner.jpg" }: { src?: string }) {
           Sylvester Stallion
         </div>
         <div className="mt-1 text-[11px] uppercase tracking-[0.22em] text-gold-300">
-          Bookings open · EST
+          {note}
         </div>
       </div>
     </div>

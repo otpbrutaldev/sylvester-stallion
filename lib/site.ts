@@ -1,4 +1,5 @@
 import { TIER_META, type BookingTier } from "./types";
+import type { Locale } from "./i18n";
 
 export const SITE = {
   name: "Sylvester Stallion",
@@ -46,10 +47,14 @@ export function tierPrice(t: BookingTier): string {
   return money(TIER_META[t].price);
 }
 
-export function formatDate(iso: string): string {
+function dateLocale(locale: Locale): string {
+  return locale === "es" ? "es-ES" : "en-US";
+}
+
+export function formatDate(iso: string, locale: Locale = "en"): string {
   const d = new Date(iso.length <= 10 ? `${iso}T12:00:00Z` : iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(dateLocale(locale), {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -57,10 +62,10 @@ export function formatDate(iso: string): string {
   });
 }
 
-export function formatWhen(iso: string): string {
+export function formatWhen(iso: string, locale: Locale = "en"): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString("en-US", {
+  return d.toLocaleString(dateLocale(locale), {
     month: "short",
     day: "numeric",
     hour: "numeric",

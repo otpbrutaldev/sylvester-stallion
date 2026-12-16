@@ -16,6 +16,27 @@ Deploys to Vercel as-is.
 | `/admin` | The desk — cookie login, everything below |
 | `/offline` | PWA offline fallback |
 
+## Language switch (EN / ES)
+
+The **EN / ES** toggle sits in the top nav (desktop and mobile). Picking a
+language writes a 1-year `ss_locale` cookie (`path=/`, `SameSite=Lax`), then
+calls `router.refresh()` so the server re-renders the page in place without
+losing form state. A cold browser defaults to English, and `<html lang>` follows
+the choice.
+
+- `lib/i18n.ts` — `en` / `es` dictionaries covering nav, dashboard labels and
+  CTAs, booking, meet & greet, chat, giveaways, contact, footer, 404, offline,
+  and error screens.
+- `lib/locale.ts` — server reader (`getLocale`, `getDict`) for App Router pages.
+- `components/LocaleToggle.tsx` — the toggle; also follows cookie changes made
+  in another tab when the window regains focus.
+- Dates (`formatDate`, `formatWhen`) and giveaway timestamps render in the
+  active locale.
+
+Content edited in **Admin → Site Content** (hero lines, tiers, cities, brand,
+announcement) and admin-created giveaways/gifts are stored once and shown as
+entered in both languages. The admin desk UI itself stays in English.
+
 ## Admin desk (`/admin`)
 
 Built-in credential ships in `lib/auth.ts` as a PBKDF2-SHA256 digest only — the
@@ -107,9 +128,10 @@ Uploaded images are stored as data URLs inside the content/giveaway record
 
 ## The banner
 
-`public/banner.svg` is a hand-authored placeholder — abstract silhouette, no
-likeness. Set a different banner path in **Site Content → Banner URL**, or swap
-the file.
+`public/banner.svg` is an unused hand-authored placeholder — abstract silhouette, no
+likeness. The live banner is `public/banner.jpg`, a portrait cropped as a tall
+hero panel on the dashboard and a 4:3 frame on sidebars (`components/Banner.tsx`).
+Set a different banner path in **Site Content → Banner URL**, or swap the file.
 
 ## Files
 

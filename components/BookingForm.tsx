@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { money } from "@/lib/site";
+import type { Dict } from "@/lib/i18n";
 
 export interface TierOption {
   id: string;
@@ -17,10 +18,12 @@ export function BookingForm({
   tiers,
   slots,
   initialTier,
+  t,
 }: {
   tiers: TierOption[];
   slots: string[];
   initialTier: string;
+  t: Dict;
 }) {
   const [tier, setTier] = useState(initialTier);
   const [name, setName] = useState("");
@@ -36,7 +39,7 @@ export function BookingForm({
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ id: string; date: string; slot: string } | null>(null);
 
-  const active = tiers.find((t) => t.id === tier) ?? tiers[0];
+  const active = tiers.find((x) => x.id === tier) ?? tiers[0];
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -54,16 +57,16 @@ export function BookingForm({
         setFields(json.fields ?? {});
         setError(
           json.error === "slot_taken"
-            ? "That slot is gone. Pick another time."
+            ? t.booking.slotTaken
             : json.error === "validation"
-              ? "Check the highlighted fields."
-              : "Could not save the booking. Try again.",
+              ? t.booking.checkFields
+              : t.booking.saveFail,
         );
         return;
       }
       setDone(json.booking);
     } catch {
-      setError("Network error. Try again.");
+      setError(t.booking.network);
     } finally {
       setBusy(false);
     }
@@ -75,13 +78,13 @@ export function BookingForm({
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-gold-500/40 text-2xl text-gold-300">
           ✓
         </div>
-        <h3 className="h2 mt-4">Request received</h3>
+        <h3 className="h2 mt-4">{t.booking.received}</h3>
         <p className="muted mt-2">
-          Booking <span className="text-white">{done.id}</span> — {done.date} at {done.slot}.
-          A confirmation lands in your inbox within 24 hours.
+          {t.booking.bookingRef} <span className="text-white">{done.id}</span> — {done.date} {done.slot}.{" "}
+          {t.booking.receivedBody}
         </p>
         <button type="button" className="btn-ghost mt-6" onClick={() => setDone(null)}>
-          Book another
+          {t.booking.bookAnother}
         </button>
       </div>
     );
@@ -90,22 +93,22 @@ export function BookingForm({
   return (
     <form onSubmit={submit} className="card space-y-5">
       <div>
-        <span className="label">Tier</span>
+        <span className="label">{t.booking.tier}</span>
         <div className="grid gap-3 sm:grid-cols-3">
-          {tiers.map((t) => (
+          {tiers.map((x) => (
             <button
-              key={t.id}
+              key={x.id}
               type="button"
-              onClick={() => setTier(t.id)}
+              onClick={() => setTier(x.id)}
               className={[
                 "rounded-xl border p-4 text-left transition",
-                tier === t.id
+                tier === x.id
                   ? "border-gold-500/70 bg-gold-500/10"
                   : "border-white/10 bg-ink-900/60 hover:border-white/25",
               ].join(" ")}
             >
-              <div className="font-semibold text-white">{t.label}</div>
-              <div className="mt-0.5 text-xs text-gold-300">{money(t.price)}</div>
+              <div className="font-semibold text-white">{x.label}</div>
+              <div className="mt-0.5 text-xs text-gold-300">{money(x.price)}</div>
             </button>
           ))}
         </div>
@@ -113,7 +116,7 @@ export function BookingForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="name">Full name</label>
+          <label className="label" htmlFor="name">{t.common.fullName}</label>
           <input
             id="name"
             className="input"
@@ -126,7 +129,7 @@ export function BookingForm({
           {fields.name && <p className="err">{fields.name}</p>}
         </div>
         <div>
-          <label className="label" htmlFor="email">Email</label>
+          <label className="label" htmlFor="email">{t.common.email}</label>
           <input
             id="email"
             type="email"
@@ -143,7 +146,7 @@ export function BookingForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="date">Date</label>
+          <label className="label" htmlFor="date">{t.common.date}</label>
           <input
             id="date"
             type="date"
@@ -156,13 +159,8 @@ export function BookingForm({
           {fields.date && <p className="err">{fields.date}</p>}
         </div>
         <div>
-          <label className="label" htmlFor="slot">Time (EST)</label>
-          <select
-            id="slot"
-            className="input"
-            value={slot}
-            onChange={(e) => setSlot(e.target.value)}
-          >
+          <label className="label" htmlFor="slot">{t.booking.timeEst}</label>
+          <select id="slot" className="input" value={slot} onChange={(e) => setSlot(e.target.value)}>
             {slots.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
@@ -172,13 +170,13 @@ export function BookingForm({
       </div>
 
       <div>
-        <label className="label" htmlFor="notes">What do you want to talk about?</label>
+        <label className="label" htmlFor="notes">{t.booking.topic}</label>
         <textarea
           id="notes"
           className="input min-h-[110px] resize-y"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Keep it short. The desk reads every note."
+          placeholder={t.booking.topicPlaceholder}
           maxLength={1000}
         />
         <div className="mt-1 text-right text-[11px] text-white/30">{notes.length}/1000</div>
@@ -187,11 +185,9 @@ export function BookingForm({
       {error && <p className="rounded-lg border border-ember-500/40 bg-ember-500/10 px-4 py-3 text-sm text-ember-500">{error}</p>}
 
       <button type="submit" className="btn-gold w-full" disabled={busy}>
-        {busy ? "Sending…" : `Request ${active?.label ?? "slot"}${active ? ` — ${money(active.price)}` : ""}`}
+        {busy ? t.common.sending : `${t.booking.request} ${active?.label ?? ""}${active ? ` — ${money(active.price)}` : ""}`}
       </button>
-      <p className="text-center text-[11px] text-white/30">
-        Requests are confirmed by the desk. No charge until confirmed.
-      </p>
+      <p className="text-center text-[11px] text-white/30">{t.booking.note}</p>
     </form>
   );
 }

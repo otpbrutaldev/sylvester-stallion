@@ -18,12 +18,12 @@ export const metadata: Metadata = {
     title: `${SITE.name} — ${SITE.tagline}`,
     description:
       "Book a one-on-one with Sylvester Stallion. Meet & greet dates, private chat, and monthly giveaways.",
-    images: ["/banner.svg"],
+    images: ["/banner.jpg"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/banner.svg"],
+    images: ["/banner.jpg"],
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],

@@ -67,7 +67,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   slots: ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
   capacity: 40,
   replyWindow: "< 24h",
-  bannerUrl: "/banner.svg",
+  bannerUrl: "/banner.jpg",
   gifts: [],
   updatedAt: new Date(0).toISOString(),
 };
@@ -80,6 +80,8 @@ export async function getContent(): Promise<SiteContent> {
   return {
     ...DEFAULT_CONTENT,
     ...stored,
+    // Migrate the old placeholder path to the real banner photo.
+    bannerUrl: !stored.bannerUrl || stored.bannerUrl === "/banner.svg" ? DEFAULT_CONTENT.bannerUrl : stored.bannerUrl,
     hero: { ...DEFAULT_CONTENT.hero, ...stored.hero },
     socials: { ...DEFAULT_CONTENT.socials, ...stored.socials },
     tiers: Array.isArray(stored.tiers) && stored.tiers.length > 0 ? stored.tiers : DEFAULT_CONTENT.tiers,

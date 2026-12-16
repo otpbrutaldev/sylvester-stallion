@@ -3,7 +3,7 @@ const CACHE = "ss-v1";
 const OFFLINE = "/offline";
 const PRECACHE = [
   "/offline",
-  "/banner.svg",
+  "/banner.jpg",
   "/favicon.svg",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Banner } from "@/components/Banner";
+import { PortraitBanner } from "@/components/Banner";
 import { ContactForm } from "@/components/ContactForm";
 import { SectionHead, StatCard } from "@/components/ui";
 import { getContent } from "@/lib/content";
@@ -33,10 +33,8 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <Banner priority src={content.bannerUrl} />
-
-      <section className="mt-10 grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
-        <div className="animate-rise">
+      <section className="mt-10 grid items-stretch gap-8 lg:grid-cols-[1.25fr_0.8fr]">
+        <div className="animate-rise self-center">
           <div className="chip">
             <span className="h-1.5 w-1.5 rounded-full bg-gold-400 animate-pulseGold" />
             Booking desk open
@@ -55,16 +53,20 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <StatCard label="Tiers" value={String(content.tiers.length)} hint={`From ${money(Math.min(...content.tiers.map((t) => t.price)))}`} />
-          <StatCard label="Live draws" value={String(liveDraws.length)} hint="Open right now" />
-          <StatCard
-            label="Next stop"
-            value={upcoming[0] ? upcoming[0].city.split(",")[0] : "TBA"}
-            hint={upcoming[0] ? formatDate(upcoming[0].date) : "Dates drop monthly"}
-          />
-          <StatCard label="Reply time" value={content.replyWindow} hint="Mon–Fri, EST" />
+        <div className="max-lg:max-h-[440px]">
+          <PortraitBanner src={content.bannerUrl} />
         </div>
+      </section>
+
+      <section className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Tiers" value={String(content.tiers.length)} hint={`From ${money(Math.min(...content.tiers.map((t) => t.price)))}`} />
+        <StatCard label="Live draws" value={String(liveDraws.length)} hint="Open right now" />
+        <StatCard
+          label="Next stop"
+          value={upcoming[0] ? upcoming[0].city.split(",")[0] : "TBA"}
+          hint={upcoming[0] ? formatDate(upcoming[0].date) : "Dates drop monthly"}
+        />
+        <StatCard label="Reply time" value={content.replyWindow} hint="Mon–Fri, EST" />
       </section>
 
       <section className="mt-20">

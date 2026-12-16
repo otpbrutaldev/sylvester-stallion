@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { chat, newId } from "@/lib/store";
-import { isEmail, requireAdmin, str } from "@/lib/validate";
+import { isAdmin } from "@/lib/auth";
+import { isEmail, str } from "@/lib/validate";
 import type { ChatMessage, ChatThread } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -76,8 +77,8 @@ export async function PUT(req: Request) {
   const b = body as Record<string, unknown>;
   const threadId = str(b.threadId, 40);
   const text = str(b.body, 4000);
-  // Only a valid key may post as Sylvester. Anything else is a fan message.
-  const asAdmin = requireAdmin(req);
+  // Only an admin session may post as Sylvester. Anything else is a fan message.
+  const asAdmin = await isAdmin();
 
   if (!/^th_[a-z0-9]{6,20}$/.test(threadId)) {
     return NextResponse.json({ error: "bad_thread" }, { status: 400 });

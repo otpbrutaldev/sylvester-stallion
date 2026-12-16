@@ -1,14 +1,19 @@
 import Link from "next/link";
 import { Banner } from "@/components/Banner";
+import { ContactForm } from "@/components/ContactForm";
 import { SectionHead, StatCard } from "@/components/ui";
-import { TIER_META, TIERS } from "@/lib/types";
-import { formatDate, formatWhen, money, SITE } from "@/lib/site";
+import { getContent } from "@/lib/content";
+import { formatDate, formatWhen, money } from "@/lib/site";
 import { giveaways, meetGreets } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [events, draws] = await Promise.all([meetGreets.list(), giveaways.list()]);
+  const [content, events, draws] = await Promise.all([
+    getContent(),
+    meetGreets.list(),
+    giveaways.list(),
+  ]);
 
   const upcoming = events
     .filter((e) => new Date(`${e.date}T23:59:59Z`).getTime() > Date.now() && e.status !== "declined")
@@ -22,7 +27,13 @@ export default async function DashboardPage() {
 
   return (
     <div className="wrap py-8 sm:py-12">
-      <Banner priority />
+      {content.announcement && (
+        <div className="mb-5 rounded-xl border border-gold-500/30 bg-gold-500/10 px-4 py-3 text-center text-sm text-gold-300">
+          {content.announcement}
+        </div>
+      )}
+
+      <Banner priority src={content.bannerUrl} />
 
       <section className="mt-10 grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
         <div className="animate-rise">
@@ -31,16 +42,13 @@ export default async function DashboardPage() {
             Booking desk open
           </div>
           <h1 className="h1 mt-4">
-            Book the bench.
+            {content.hero.line1}
             <br />
-            <span className="text-gold-300">Meet the man.</span>
+            <span className="text-gold-300">{content.hero.line2}</span>
             <br />
-            Win the drop.
+            {content.hero.line3}
           </h1>
-          <p className="muted mt-5 max-w-xl">
-            One-on-one calls, in-person meet &amp; greets, private chat threads, and
-            a monthly giveaway. Pick a lane and the desk handles the rest.
-          </p>
+          <p className="muted mt-5 max-w-xl">{content.hero.sub}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/booking" className="btn-gold">Book a one-on-one</Link>
             <Link href="/meet-greet" className="btn-ghost">See meet &amp; greet dates</Link>
@@ -48,14 +56,14 @@ export default async function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <StatCard label="Tiers" value={String(TIERS.length)} hint="Standard to VIP" />
+          <StatCard label="Tiers" value={String(content.tiers.length)} hint={`From ${money(Math.min(...content.tiers.map((t) => t.price)))}`} />
           <StatCard label="Live draws" value={String(liveDraws.length)} hint="Open right now" />
           <StatCard
             label="Next stop"
             value={upcoming[0] ? upcoming[0].city.split(",")[0] : "TBA"}
             hint={upcoming[0] ? formatDate(upcoming[0].date) : "Dates drop monthly"}
           />
-          <StatCard label="Reply time" value="< 24h" hint="Mon–Fri, EST" />
+          <StatCard label="Reply time" value={content.replyWindow} hint="Mon–Fri, EST" />
         </div>
       </section>
 
@@ -67,34 +75,31 @@ export default async function DashboardPage() {
           right={<Link href="/booking" className="btn-ghost !py-2">All tiers</Link>}
         />
         <div className="grid gap-5 md:grid-cols-3">
-          {TIERS.map((t) => {
-            const meta = TIER_META[t];
-            return (
-              <div key={t} className="card flex flex-col">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="font-display text-xl font-bold text-white">{meta.label}</h3>
-                  <span className="font-display text-2xl font-bold text-gold-300">
-                    {money(meta.price)}
-                  </span>
-                </div>
-                <p className="muted mt-2">{meta.blurb}</p>
-                <ul className="mt-4 space-y-2 text-sm text-white/65">
-                  {meta.perks.map((p) => (
-                    <li key={p} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-gold-500" />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={`/booking?tier=${t}`}
-                  className={`mt-6 ${t === "premium" ? "btn-gold" : "btn-ghost"}`}
-                >
-                  Book {meta.label}
-                </Link>
+          {content.tiers.map((meta, i) => (
+            <div key={meta.id} className="card flex flex-col">
+              <div className="flex items-baseline justify-between">
+                <h3 className="font-display text-xl font-bold text-white">{meta.label}</h3>
+                <span className="font-display text-2xl font-bold text-gold-300">
+                  {money(meta.price)}
+                </span>
               </div>
-            );
-          })}
+              <p className="muted mt-2">{meta.blurb}</p>
+              <ul className="mt-4 space-y-2 text-sm text-white/65">
+                {meta.perks.map((p) => (
+                  <li key={p} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-gold-500" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href={`/booking?tier=${encodeURIComponent(meta.id)}`}
+                className={`mt-6 ${i === 1 ? "btn-gold" : "btn-ghost"}`}
+              >
+                Book {meta.label}
+              </Link>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -156,19 +161,22 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className="mt-20">
-        <div className="card flex flex-col items-start justify-between gap-6 !p-8 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="h2">Got something specific?</h2>
-            <p className="muted mt-2 max-w-lg">
-              Open a private thread. Straight to the desk, no queue, no public feed.
-            </p>
+      <section className="mt-20 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+        <div>
+          <SectionHead
+            kicker="Private line"
+            title="Got something specific?"
+            sub="Open a private thread, or drop the desk a message. Both land in the inbox."
+          />
+          <div className="flex flex-wrap gap-3">
+            <Link href="/chat" className="btn-gold">Open a thread</Link>
+            <a href={`mailto:${content.email}`} className="btn-ghost">Email the desk</a>
           </div>
-          <Link href="/chat" className="btn-gold shrink-0">Open a thread</Link>
+          <p className="mt-6 text-xs text-white/30">
+            Booking enquiries: <a className="underline hover:text-white/60" href={`mailto:${content.email}`}>{content.email}</a>
+          </p>
         </div>
-        <p className="mt-6 text-xs text-white/30">
-          Booking enquiries: <a className="underline hover:text-white/60" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-        </p>
+        <ContactForm />
       </section>
     </div>
   );

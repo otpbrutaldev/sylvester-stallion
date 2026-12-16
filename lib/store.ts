@@ -2,6 +2,7 @@ import type {
   Booking,
   ChatMessage,
   ChatThread,
+  ContactMessage,
   Giveaway,
   MeetGreet,
 } from "./types";
@@ -88,6 +89,13 @@ export const bookings = {
     await replace("bookings", next);
     return next.find((b) => b.id === id) ?? null;
   },
+  remove: async (id: string) => {
+    const all = (await kvGet<Booking[]>("bookings")) ?? [];
+    await replace(
+      "bookings",
+      all.filter((b) => b.id !== id),
+    );
+  },
 };
 
 /* --------------------------------- meet-greet -------------------------------- */
@@ -100,6 +108,13 @@ export const meetGreets = {
     const next = all.map((m) => (m.id === id ? { ...m, ...patch } : m));
     await replace("meetgreets", next);
     return next.find((m) => m.id === id) ?? null;
+  },
+  remove: async (id: string) => {
+    const all = (await kvGet<MeetGreet[]>("meetgreets")) ?? [];
+    await replace(
+      "meetgreets",
+      all.filter((m) => m.id !== id),
+    );
   },
 };
 
@@ -115,6 +130,28 @@ export const chat = {
   messages: (threadId: string) =>
     kvGet<ChatMessage[]>(`messages:${threadId}`).then((x) => x ?? []),
   addMessage: (m: ChatMessage) => push(`messages:${m.threadId}`, m),
+  removeThread: async (id: string) => {
+    const all = (await kvGet<ChatThread[]>("threads")) ?? [];
+    await replace(
+      "threads",
+      all.filter((t) => t.id !== id),
+    );
+    await kvSet(`messages:${id}`, []);
+  },
+};
+
+/* --------------------------------- contact ---------------------------------- */
+
+export const contact = {
+  list: () => kvGet<ContactMessage[]>("contact").then((x) => x ?? []),
+  create: (m: ContactMessage) => push("contact", m),
+  remove: async (id: string) => {
+    const all = (await kvGet<ContactMessage[]>("contact")) ?? [];
+    await replace(
+      "contact",
+      all.filter((m) => m.id !== id),
+    );
+  },
 };
 
 /* --------------------------------- giveaways -------------------------------- */
@@ -125,6 +162,19 @@ export const giveaways = {
   find: async (id: string) => {
     const all = (await kvGet<Giveaway[]>("giveaways")) ?? [];
     return all.find((g) => g.id === id) ?? null;
+  },
+  update: async (id: string, patch: Partial<Giveaway>) => {
+    const all = (await kvGet<Giveaway[]>("giveaways")) ?? [];
+    const next = all.map((g) => (g.id === id ? { ...g, ...patch } : g));
+    await replace("giveaways", next);
+    return next.find((g) => g.id === id) ?? null;
+  },
+  remove: async (id: string) => {
+    const all = (await kvGet<Giveaway[]>("giveaways")) ?? [];
+    await replace(
+      "giveaways",
+      all.filter((g) => g.id !== id),
+    );
   },
   enter: async (id: string, entry: { id: string; name: string; email: string; createdAt: string }) => {
     const all = (await kvGet<Giveaway[]>("giveaways")) ?? [];
@@ -148,6 +198,37 @@ export const giveaways = {
     target.winner = pick.email;
     await replace("giveaways", all);
     return target;
+  },
+};
+
+/* ---------------------------------- content --------------------------------- */
+
+export const contentStore = {
+  get: <T>(fallback: T) => kvGet<T>("content").then((x) => x ?? fallback),
+  set: <T>(value: T) => kvSet("content", value),
+};
+
+/* --------------------------------- sessions --------------------------------- */
+
+export const sessions = {
+  all: () => kvGet<Record<string, number>>("sessions").then((x) => x ?? {}),
+  put: async (token: string, expiresAt: number) => {
+    const all = (await kvGet<Record<string, number>>("sessions")) ?? {};
+    // Drop expired tokens on every write so the map cannot grow forever.
+    const now = Date.now();
+    for (const [k, v] of Object.entries(all)) if (v < now) delete all[k];
+    all[token] = expiresAt;
+    await kvSet("sessions", all);
+  },
+  check: async (token: string) => {
+    const all = (await kvGet<Record<string, number>>("sessions")) ?? {};
+    const exp = all[token];
+    return typeof exp === "number" && exp > Date.now();
+  },
+  drop: async (token: string) => {
+    const all = (await kvGet<Record<string, number>>("sessions")) ?? {};
+    delete all[token];
+    await kvSet("sessions", all);
   },
 };
 

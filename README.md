@@ -1,37 +1,66 @@
 # Sylvester Stallion — booking site
 
 One Next.js app. Dashboard, one-on-one bookings, meet &amp; greet reservations,
-private chat threads, and giveaways. Deploys to Vercel as-is.
+private chat threads, giveaways, a full admin desk, and a PWA mobile shell.
+Deploys to Vercel as-is.
 
-## What's in it
+## Routes
 
 | Route | What it does |
 |---|---|
-| `/` | Dashboard — banner, tier cards, next stops, live draws |
-| `/booking` | Tier picker + slot request, server-side clash check |
-| `/meet-greet` | City/date reservation, 40-seat cap per stop |
-| `/chat` | Private thread, polls every 8s, thread id kept in `localStorage` |
-| `/giveaways` | Public draws, one entry per email, winner drawn at close |
-| `/admin` | Desk: load bookings/reservations, create a draw (`noindex`) |
+| `/` | Dashboard — banner, announcement, hero, tier cards, stops, draws, contact form |
+| `/booking` | Tier picker + slot request (tiers/slots come from admin content) |
+| `/meet-greet` | City/date reservation, seat cap from admin content |
+| `/chat` | Private thread, polls every 8s, thread id in `localStorage` |
+| `/giveaways` | Public draws with prize images, one entry per email |
+| `/admin` | The desk — cookie login, everything below |
+| `/offline` | PWA offline fallback |
+
+## Admin desk (`/admin`)
+
+Built-in credential ships in `lib/auth.ts` as a PBKDF2-SHA256 digest only — the
+password is not in the repo. Override with `ADMIN_USER` / `ADMIN_PASSWORD` env.
+Sessions are random 32-byte tokens in the store, 12h TTL, httpOnly cookie.
+
+Tabs:
+
+- **Overview** — counts, pending, latest bookings and inbox.
+- **Inbox** — every chat thread and contact message in one list. Read a thread,
+  reply as Sylvester (appears on the client's `/chat` page), delete.
+- **Bookings** — confirm / pending / decline / delete.
+- **Meet & Greet** — same for reservations.
+- **Giveaways** — create a draw with an uploaded image or a gift from the
+  gallery, draw a winner, delete.
+- **Site Content** — hero lines + paragraph, announcement bar, brand name,
+  tiers (add/remove, label/price/blurb/perks), cities, booking slots, seat cap,
+  reply-window stat, public email, social links, banner URL.
+- **Gift Gallery** — upload gift images (PNG/JPEG/WebP/GIF, ≤1.6 MB), name them,
+  they show in the gallery and can be attached to any giveaway.
+
+## API
 
 | Endpoint | Method | Auth |
 |---|---|---|
-| `/api/bookings` | `POST` create, `GET` list | `GET` needs `x-admin-key` |
-| `/api/meet-greet` | `POST` create, `GET` list | `GET` needs `x-admin-key` |
-| `/api/chat` | `POST` open thread, `GET` messages, `PUT` message | `PUT` as Sylvester needs the key |
-| `/api/giveaways` | `GET` public list, `POST` create | `POST` needs the key |
+| `/api/admin/session` | `POST` login, `DELETE` logout, `GET` status | public / cookie |
+| `/api/admin/data` | `GET` everything for the desk | cookie |
+| `/api/admin/mutate` | `POST` `{kind, ...}` — statuses, replies, draws, creates, deletes | cookie |
+| `/api/admin/content` | `GET` / `PUT` site content | cookie |
+| `/api/admin/upload` | `POST` multipart image → data URL | cookie |
+| `/api/bookings` | `POST` create; `GET` list | `GET` cookie or `x-admin-key` |
+| `/api/meet-greet` | `POST` create; `GET` list | `GET` cookie or `x-admin-key` |
+| `/api/chat` | `POST` open thread, `GET` messages, `PUT` message | `PUT` as Sylvester needs the cookie |
+| `/api/contact` | `POST` message → admin inbox | public |
+| `/api/giveaways` | `GET` public list; `POST` create | `POST` cookie or `x-admin-key` |
 | `/api/giveaways/:id/enter` | `POST` enter | public |
-| `/api/giveaways/:id/draw` | `POST` draw winner | needs the key |
+| `/api/giveaways/:id/draw` | `POST` draw | cookie or `x-admin-key` |
 
 ## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # Windows: copy .env.example .env.local
+copy .env.example .env.local
 npm run dev
 ```
-
-Open http://localhost:3000.
 
 ```bash
 npm run build
@@ -41,71 +70,53 @@ npm run start
 ## Deploy to Vercel
 
 ```bash
-npm i -g vercel
-vercel            # preview
-vercel --prod     # production
+vercel --prod
 ```
 
-Or push to GitHub and import the repo in the Vercel dashboard. Framework is
-detected as Next.js; `vercel.json` pins the build command and region.
+or push to GitHub and import. `vercel.json` pins Next.js, the build command,
+region, `no-store` on `/api/*`, and SW revalidation.
 
-Set these in **Project → Settings → Environment Variables**:
+Set in **Project → Settings → Environment Variables**:
 
 | Name | Value |
 |---|---|
-| `ADMIN_KEY` | long random string — gates every write endpoint |
-| `KV_REST_API_URL` | optional, Upstash Redis REST URL |
-| `KV_REST_API_TOKEN` | optional, Upstash Redis REST token |
+| `KV_REST_API_URL` | Upstash Redis REST URL |
+| `KV_REST_API_TOKEN` | Upstash Redis REST token |
+| `ADMIN_USER` / `ADMIN_PASSWORD` | optional override of the built-in login |
 
-## Storage — read this before launch
+## Storage — read before launch
 
-Without the two `KV_*` vars the site runs on an **in-memory store**. It works
-for a preview and for local dev, and loses every booking on a cold start or
-redeploy. Vercel's filesystem is read-only, so a JSON file will not persist.
+Without the two `KV_*` vars the site runs on an **in-memory store** — the desk
+shows an "in-memory preview" chip when that is active. Bookings, inbox, content
+edits, and uploaded gifts all reset on cold start or redeploy. Vercel's FS is
+read-only, so there is no JSON-file fallback. Add Upstash for persistence; the
+adapter switches on env presence, no code change.
 
-For real traffic: create a free Upstash Redis database, copy the REST URL and
-token into the Vercel env, redeploy. `lib/store.ts` switches backend on the
-presence of those vars — no code change.
+Uploaded images are stored as data URLs inside the content/giveaway record
+(≤1.6 MB each). For many large images move to Vercel Blob — `lib/store.ts` and
+`/api/admin/upload` are the only touch points.
 
-Read-modify-write on a list is not atomic across concurrent lambdas. Fine at
-one-man-booking volume; move to a Lua script or Postgres if it grows.
+## PWA
+
+- `app/manifest.ts` — standalone display, theme `#07070a`, shortcuts to
+  booking / meet & greet / giveaways / chat.
+- `public/sw.js` — precaches the offline page and icons; network-first for
+  navigations with cache fallback; never caches `/api/*` or `/admin`.
+- `components/PwaRegister.tsx` — registers the worker in production only.
+- Icons in `public/icons/` (192, 512, maskable 512).
 
 ## The banner
 
 `public/banner.svg` is a hand-authored placeholder — abstract silhouette, no
-likeness. Swap the file and keep the name, or point `components/Banner.tsx` at
-your own image:
-
-```tsx
-<img src="/banner.jpg" alt="Sylvester Stallion" width={1600} height={520} />
-```
-
-Any 1600×520 asset drops in without touching layout.
-
-## Admin key usage
-
-```bash
-curl -H "x-admin-key: $ADMIN_KEY" https://your-site.vercel.app/api/bookings
-```
-
-```bash
-curl -X POST https://your-site.vercel.app/api/giveaways \
-  -H "x-admin-key: $ADMIN_KEY" -H "Content-Type: application/json" \
-  -d '{"title":"Signed poster drop","prize":"One signed 24x36 poster","closesAt":"2026-01-01T00:00:00Z"}'
-```
+likeness. Set a different banner path in **Site Content → Banner URL**, or swap
+the file.
 
 ## Files
 
 ```
-app/            routes, API handlers, layout, metadata
-components/     Nav, Footer, Banner, forms, chat, giveaways, admin
-lib/            types, store adapter, validation, site constants
-public/         banner.svg, favicon.svg
+app/                routes, API handlers, layout, metadata, manifest
+components/         Nav, Footer, Banner, forms, chat, giveaways
+components/admin/   login, desk shell, inbox, content editor, giveaway/gift admin
+lib/                types, store adapter, content model, auth, validation, site constants
+public/             banner.svg, favicon.svg, sw.js, icons/
 ```
-
-## Notes
-
-- All times are EST and stored as `YYYY-MM-DD` + `HH:MM` for bookings, ISO for draws.
-- Booking clash check and meet &amp; greet seat cap are enforced on the server, not just the form.
-- The chat `PUT` accepts a fan message without a key; a valid key posts as Sylvester.
-- No payments wired. Tiers show prices; the desk confirms and invoices.

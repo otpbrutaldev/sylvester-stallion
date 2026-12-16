@@ -34,8 +34,6 @@ export const CITIES = [
   "Tokyo, JP",
 ] as const;
 
-export { TIERS } from "./types";
-
 export function money(n: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",

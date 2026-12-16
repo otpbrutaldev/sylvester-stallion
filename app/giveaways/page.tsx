@@ -11,6 +11,7 @@ export default async function GiveawaysPage() {
       id: g.id,
       title: g.title,
       prize: g.prize,
+      image: g.image,
       closesAt: g.closesAt,
       entries: g.entries.length,
       winner: g.winner,

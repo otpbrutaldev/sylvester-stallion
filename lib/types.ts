@@ -4,7 +4,7 @@ export interface Booking {
   id: string;
   name: string;
   email: string;
-  tier: BookingTier;
+  tier: string; // slug from SiteContent.tiers
   date: string; // YYYY-MM-DD
   slot: string; // HH:MM
   notes: string;
@@ -40,6 +40,15 @@ export interface ChatMessage {
   createdAt: string;
 }
 
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  body: string;
+  createdAt: string;
+}
+
 export interface GiveawayEntry {
   id: string;
   name: string;
@@ -51,6 +60,7 @@ export interface Giveaway {
   id: string;
   title: string;
   prize: string;
+  image: string | null; // data URL uploaded from the desk
   closesAt: string; // ISO
   entries: GiveawayEntry[];
   winner: string | null;
@@ -96,7 +106,3 @@ export const TIER_META: Record<
     ],
   },
 };
-
-/** Single source of tier order. Anything that lists tiers reads this. */
-export const TIERS: BookingTier[] = ["standard", "premium", "vip"];
-

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { meetGreets, newId } from "@/lib/store";
+import { getContent } from "@/lib/content";
+import { isAdmin } from "@/lib/auth";
 import { isDate, isEmail, isFutureDate, num, requireAdmin, str } from "@/lib/validate";
 import type { MeetGreet } from "@/lib/types";
 
@@ -7,7 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  if (!requireAdmin(req)) {
+  if (!(await isAdmin()) && !requireAdmin(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const all = await meetGreets.list();
@@ -30,11 +32,12 @@ export async function POST(req: Request) {
   const date = str(b.date, 10);
   const guests = num(b.guests ?? 1, 1, 8);
   const notes = str(b.notes, 1000);
+  const content = await getContent();
 
   const fields: Record<string, string> = {};
   if (name.length < 2) fields.name = "Enter your full name.";
   if (!isEmail(email)) fields.email = "Enter a valid email.";
-  if (city.length < 2) fields.city = "Pick a city.";
+  if (!content.cities.includes(city)) fields.city = "Pick a city.";
   if (!isDate(date)) fields.date = "Pick a date.";
   else if (!isFutureDate(date)) fields.date = "Pick a future date.";
   if (guests === null) fields.guests = "Between 1 and 8 guests.";
@@ -47,8 +50,7 @@ export async function POST(req: Request) {
     (m) => m.city === city && m.date === date && m.status !== "declined",
   );
   const seatsTaken = sameEvent.reduce((sum, m) => sum + m.guests, 0);
-  const CAPACITY = 40;
-  if (seatsTaken + (guests as number) > CAPACITY) {
+  if (seatsTaken + (guests as number) > content.capacity) {
     return NextResponse.json(
       {
         error: "capacity",

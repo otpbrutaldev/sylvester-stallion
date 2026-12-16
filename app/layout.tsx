@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
-import { Footer } from "@/components/Footer";
+import { FooterLive } from "@/components/FooterLive";
+import { PwaRegister } from "@/components/PwaRegister";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -26,6 +27,13 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: SITE.name,
   },
 };
 
@@ -49,7 +57,8 @@ export default function RootLayout({
         </a>
         <Nav />
         <main id="main">{children}</main>
-        <Footer />
+        <FooterLive />
+        <PwaRegister />
       </body>
     </html>
   );

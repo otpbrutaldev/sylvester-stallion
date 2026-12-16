@@ -1,15 +1,23 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CITIES, nextSlotFromNow } from "@/lib/site";
 
 type Fields = Record<string, string>;
 
-export function MeetGreetForm() {
+export function MeetGreetForm({
+  cities,
+  capacity,
+}: {
+  cities: string[];
+  capacity: number;
+}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [city, setCity] = useState<string>(CITIES[0]);
-  const [date, setDate] = useState(nextSlotFromNow());
+  const [city, setCity] = useState<string>(cities[0] ?? "");
+  const [date, setDate] = useState(() => {
+    const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    return d.toISOString().slice(0, 10);
+  });
   const [guests, setGuests] = useState(1);
   const [notes, setNotes] = useState("");
   const [fields, setFields] = useState<Fields>({});
@@ -85,7 +93,7 @@ export function MeetGreetForm() {
         <div className="sm:col-span-1">
           <label className="label" htmlFor="mg-city">City</label>
           <select id="mg-city" className="input" value={city} onChange={(e) => setCity(e.target.value)}>
-            {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            {cities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           {fields.city && <p className="err">{fields.city}</p>}
         </div>
@@ -113,6 +121,9 @@ export function MeetGreetForm() {
       <button type="submit" className="btn-gold w-full" disabled={busy}>
         {busy ? "Reserving…" : "Reserve seats"}
       </button>
+      <p className="text-center text-[11px] text-white/30">
+        {capacity} seats per stop. Held on request, confirmed by the desk.
+      </p>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import { MeetGreetForm } from "@/components/MeetGreetForm";
+import { getContent } from "@/lib/content";
 import { meetGreets } from "@/lib/store";
 import { formatDate } from "@/lib/site";
 
@@ -6,7 +7,7 @@ export const metadata = { title: "Meet & Greet" };
 export const dynamic = "force-dynamic";
 
 export default async function MeetGreetPage() {
-  const all = await meetGreets.list();
+  const [content, all] = await Promise.all([getContent(), meetGreets.list()]);
 
   const grouped = new Map<string, { city: string; date: string; seats: number }>();
   for (const m of all) {
@@ -31,7 +32,7 @@ export default async function MeetGreetPage() {
             <span className="text-gold-300">Small rooms only.</span>
           </h1>
           <p className="muted mt-4 max-w-md">
-            Forty seats a stop. Photos, a signing, a short Q&amp;A. Seats are held on
+            {content.capacity} seats a stop. Photos, a signing, a short Q&amp;A. Seats are held on
             request and confirmed by the desk.
           </p>
 
@@ -42,7 +43,7 @@ export default async function MeetGreetPage() {
                 <div className="card muted">No stops posted. New dates drop monthly.</div>
               )}
               {stops.map((s) => {
-                const left = Math.max(0, 40 - s.seats);
+                const left = Math.max(0, content.capacity - s.seats);
                 return (
                   <div key={`${s.city}-${s.date}`} className="card flex items-center justify-between !p-4">
                     <div>
@@ -80,7 +81,7 @@ export default async function MeetGreetPage() {
           </div>
         </div>
 
-        <MeetGreetForm />
+        <MeetGreetForm cities={content.cities} capacity={content.capacity} />
       </div>
     </div>
   );

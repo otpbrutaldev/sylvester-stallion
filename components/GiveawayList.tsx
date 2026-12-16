@@ -6,6 +6,7 @@ export interface PublicGiveaway {
   id: string;
   title: string;
   prize: string;
+  image: string | null;
   closesAt: string;
   entries: number;
   winner: string | null;
@@ -101,64 +102,76 @@ function GiveawayCard({
   }
 
   return (
-    <div className={`card flex flex-col ${g.closed ? "opacity-70" : ""}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-display text-lg font-bold text-white">{g.title}</h3>
-          <p className="muted mt-1">{g.prize}</p>
-        </div>
-        <span className={`chip ${g.closed ? "!text-white/40" : "!text-gold-300"}`}>
-          {g.closed ? "Closed" : `${count} in`}
-        </span>
-      </div>
-
-      <div className="mt-3 text-[11px] uppercase tracking-wider text-white/35">
-        {g.closed ? "Closed" : `Closes ${when(g.closesAt)}`}
-      </div>
-
-      {g.winner && (
-        <div className="mt-4 rounded-lg border border-gold-500/30 bg-gold-500/10 px-4 py-3 text-sm text-gold-300">
-          Winner: {g.winner}
-        </div>
+    <div className={`card flex flex-col !p-0 overflow-hidden ${g.closed ? "opacity-80" : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {g.image && (
+        <img
+          src={g.image}
+          alt={g.prize}
+          className="h-48 w-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
       )}
-
-      {!g.closed && !entered && (
-        <form onSubmit={submit} className="mt-4 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <input
-                className="input"
-                placeholder="Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-              {fields.name && <p className="err">{fields.name}</p>}
-            </div>
-            <div>
-              <input
-                className="input"
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              {fields.email && <p className="err">{fields.email}</p>}
-            </div>
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="font-display text-lg font-bold text-white">{g.title}</h3>
+            <p className="muted mt-1">{g.prize}</p>
           </div>
-          {error && <p className="text-xs text-ember-500">{error}</p>}
-          <button type="submit" className="btn-gold w-full !py-2.5" disabled={busy}>
-            {busy ? "Entering…" : "Enter free"}
-          </button>
-        </form>
-      )}
-
-      {entered && (
-        <div className="mt-4 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70">
-          You&apos;re in. Winner is drawn when the timer ends.
+          <span className={`chip ${g.closed ? "!text-white/40" : "!text-gold-300"}`}>
+            {g.closed ? "Closed" : `${count} in`}
+          </span>
         </div>
-      )}
+
+        <div className="mt-3 text-[11px] uppercase tracking-wider text-white/35">
+          {g.closed ? "Closed" : `Closes ${when(g.closesAt)}`}
+        </div>
+
+        {g.winner && (
+          <div className="mt-4 rounded-lg border border-gold-500/30 bg-gold-500/10 px-4 py-3 text-sm text-gold-300">
+            Winner: {g.winner}
+          </div>
+        )}
+
+        {!g.closed && !entered && (
+          <form onSubmit={submit} className="mt-4 space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <input
+                  className="input"
+                  placeholder="Name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+                {fields.name && <p className="err">{fields.name}</p>}
+              </div>
+              <div>
+                <input
+                  className="input"
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                {fields.email && <p className="err">{fields.email}</p>}
+              </div>
+            </div>
+            {error && <p className="text-xs text-ember-500">{error}</p>}
+            <button type="submit" className="btn-gold w-full !py-2.5" disabled={busy}>
+              {busy ? "Entering…" : "Enter free"}
+            </button>
+          </form>
+        )}
+
+        {entered && (
+          <div className="mt-4 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70">
+            You&apos;re in. Winner is drawn when the timer ends.
+          </div>
+        )}
+      </div>
     </div>
   );
 }

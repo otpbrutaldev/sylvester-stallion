@@ -1,10 +1,10 @@
-export function Banner({ priority = false }: { priority?: boolean }) {
+export function Banner({ src = "/banner.svg", priority = false }: { src?: string; priority?: boolean }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-white/10 shadow-bench">
-      {/* Plain img: the banner is a hand-authored SVG, the optimizer adds nothing. */}
+      {/* Plain img: local SVG or an uploaded/remote image, the optimizer adds nothing here. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/banner.svg"
+        src={src}
         alt="Sylvester Stallion — bookings, meet & greet, private chat, giveaways"
         width={1600}
         height={520}

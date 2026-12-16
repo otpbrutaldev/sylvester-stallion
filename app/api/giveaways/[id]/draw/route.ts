@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { giveaways } from "@/lib/store";
+import { isAdmin } from "@/lib/auth";
 import { requireAdmin } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -10,7 +11,7 @@ export async function POST(
   req: Request,
   { params }: { params: { id: string } },
 ) {
-  if (!requireAdmin(req)) {
+  if (!(await isAdmin()) && !requireAdmin(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const id = params.id;

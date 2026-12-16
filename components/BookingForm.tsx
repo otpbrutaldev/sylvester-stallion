@@ -1,22 +1,42 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { SLOTS, nextSlotFromNow } from "@/lib/site";
-import { TIER_META, TIERS, type BookingTier } from "@/lib/types";
+import { money } from "@/lib/site";
+
+export interface TierOption {
+  id: string;
+  label: string;
+  price: number;
+  blurb: string;
+  perks: string[];
+}
 
 type Fields = Record<string, string>;
 
-export function BookingForm({ initialTier }: { initialTier: BookingTier }) {
-  const [tier, setTier] = useState<BookingTier>(initialTier);
+export function BookingForm({
+  tiers,
+  slots,
+  initialTier,
+}: {
+  tiers: TierOption[];
+  slots: string[];
+  initialTier: string;
+}) {
+  const [tier, setTier] = useState(initialTier);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [date, setDate] = useState(nextSlotFromNow());
-  const [slot, setSlot] = useState<string>(SLOTS[0]);
+  const [date, setDate] = useState(() => {
+    const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    return d.toISOString().slice(0, 10);
+  });
+  const [slot, setSlot] = useState(slots[0] ?? "10:00");
   const [notes, setNotes] = useState("");
   const [fields, setFields] = useState<Fields>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ id: string; date: string; slot: string } | null>(null);
+
+  const active = tiers.find((t) => t.id === tier) ?? tiers[0];
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -72,20 +92,20 @@ export function BookingForm({ initialTier }: { initialTier: BookingTier }) {
       <div>
         <span className="label">Tier</span>
         <div className="grid gap-3 sm:grid-cols-3">
-          {TIERS.map((t) => (
+          {tiers.map((t) => (
             <button
-              key={t}
+              key={t.id}
               type="button"
-              onClick={() => setTier(t)}
+              onClick={() => setTier(t.id)}
               className={[
                 "rounded-xl border p-4 text-left transition",
-                tier === t
+                tier === t.id
                   ? "border-gold-500/70 bg-gold-500/10"
                   : "border-white/10 bg-ink-900/60 hover:border-white/25",
               ].join(" ")}
             >
-              <div className="font-semibold text-white">{TIER_META[t].label}</div>
-              <div className="mt-0.5 text-xs text-gold-300">${TIER_META[t].price}</div>
+              <div className="font-semibold text-white">{t.label}</div>
+              <div className="mt-0.5 text-xs text-gold-300">{money(t.price)}</div>
             </button>
           ))}
         </div>
@@ -143,7 +163,7 @@ export function BookingForm({ initialTier }: { initialTier: BookingTier }) {
             value={slot}
             onChange={(e) => setSlot(e.target.value)}
           >
-            {SLOTS.map((s) => (
+            {slots.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
@@ -167,7 +187,7 @@ export function BookingForm({ initialTier }: { initialTier: BookingTier }) {
       {error && <p className="rounded-lg border border-ember-500/40 bg-ember-500/10 px-4 py-3 text-sm text-ember-500">{error}</p>}
 
       <button type="submit" className="btn-gold w-full" disabled={busy}>
-        {busy ? "Sending…" : `Request ${TIER_META[tier].label} — $${TIER_META[tier].price}`}
+        {busy ? "Sending…" : `Request ${active?.label ?? "slot"}${active ? ` — ${money(active.price)}` : ""}`}
       </button>
       <p className="text-center text-[11px] text-white/30">
         Requests are confirmed by the desk. No charge until confirmed.

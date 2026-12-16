@@ -1,18 +1,21 @@
 import { Banner } from "@/components/Banner";
 import { BookingForm } from "@/components/BookingForm";
-import { TIER_META, TIERS, type BookingTier } from "@/lib/types";
+import { getContent } from "@/lib/content";
 import { money } from "@/lib/site";
 
 export const metadata = { title: "Booking" };
+export const dynamic = "force-dynamic";
 
-export default function BookingPage({
+export default async function BookingPage({
   searchParams,
 }: {
   searchParams: { tier?: string };
 }) {
-  const initial: BookingTier = TIERS.includes(searchParams.tier as BookingTier)
-    ? (searchParams.tier as BookingTier)
-    : "premium";
+  const content = await getContent();
+  const tiers = content.tiers;
+  const initial = tiers.some((t) => t.id === searchParams.tier)
+    ? (searchParams.tier as string)
+    : tiers[0]?.id ?? "standard";
 
   return (
     <div className="wrap py-10 sm:py-14">
@@ -29,26 +32,30 @@ export default function BookingPage({
           </p>
 
           <div className="mt-8 space-y-3">
-            {TIERS.map((t) => {
-              const meta = TIER_META[t];
-              return (
-                <div key={t} className="card !p-4">
-                  <div className="flex items-baseline justify-between">
-                    <div className="font-semibold text-white">{meta.label}</div>
-                    <div className="font-display text-lg font-bold text-gold-300">{money(meta.price)}</div>
-                  </div>
-                  <div className="mt-1 text-sm text-white/50">{meta.blurb}</div>
+            {tiers.map((meta) => (
+              <div key={meta.id} className="card !p-4">
+                <div className="flex items-baseline justify-between">
+                  <div className="font-semibold text-white">{meta.label}</div>
+                  <div className="font-display text-lg font-bold text-gold-300">{money(meta.price)}</div>
                 </div>
-              );
-            })}
+                <div className="mt-1 text-sm text-white/50">{meta.blurb}</div>
+                {meta.perks.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {meta.perks.map((p) => (
+                      <span key={p} className="chip !normal-case !tracking-normal !text-white/55">{p}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
 
           <div className="mt-8 hidden lg:block">
-            <Banner />
+            <Banner src={content.bannerUrl} />
           </div>
         </div>
 
-        <BookingForm initialTier={initial} />
+        <BookingForm tiers={tiers} slots={content.slots} initialTier={initial} />
       </div>
     </div>
   );

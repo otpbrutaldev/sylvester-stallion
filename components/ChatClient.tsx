@@ -69,14 +69,14 @@ export function ChatClient({ t }: { t: Dict }) {
       const json = await res.json();
       if (!res.ok) {
         setFields(json.fields ?? {});
-        setError(t.booking.checkFields);
+        setError(t.common.checkFields);
         return;
       }
       localStorage.setItem(KEY, json.thread.id);
       setThread(json.thread);
       await load(json.thread.id);
     } catch {
-      setError(t.booking.network);
+      setError(t.common.network);
     } finally {
       setBusy(false);
     }
@@ -100,7 +100,7 @@ export function ChatClient({ t }: { t: Dict }) {
       setBody("");
       await load(thread.id);
     } catch {
-      setError(t.booking.network);
+      setError(t.common.network);
     } finally {
       setBusy(false);
     }

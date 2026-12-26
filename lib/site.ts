@@ -1,10 +1,9 @@
-import { TIER_META, type BookingTier } from "./types";
 import { intlLocale, type Locale } from "./i18n/meta";
 
 export const SITE = {
   name: "Sylvester Stallion",
-  tagline: "Book the bench. Meet the man. Win the drop.",
-  email: "bookings@sylvesterstallion.com",
+  tagline: "Enter the drop. Win the box.",
+  email: "desk@sylvesterstallion.com",
   timezone: "America/New_York",
   socials: {
     x: "https://x.com/",
@@ -13,38 +12,12 @@ export const SITE = {
   },
 } as const;
 
-export const SLOTS = [
-  "10:00",
-  "11:00",
-  "12:00",
-  "14:00",
-  "15:00",
-  "16:00",
-  "17:00",
-  "18:00",
-] as const;
-
-export const CITIES = [
-  "New York, NY",
-  "Los Angeles, CA",
-  "Chicago, IL",
-  "Miami, FL",
-  "Austin, TX",
-  "London, UK",
-  "Berlin, DE",
-  "Tokyo, JP",
-] as const;
-
 export function money(n: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(n);
-}
-
-export function tierPrice(t: BookingTier): string {
-  return money(TIER_META[t].price);
 }
 
 function dateLocale(locale: Locale): string {
@@ -73,7 +46,9 @@ export function formatWhen(iso: string, locale: Locale = "en"): string {
   });
 }
 
-export function nextSlotFromNow(): string {
-  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  return d.toISOString().slice(0, 10);
+/** Short month + day for tight stat cards. */
+export function formatDay(iso: string, locale: Locale = "en"): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric" });
 }

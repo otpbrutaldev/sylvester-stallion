@@ -1,20 +1,21 @@
-# Sylvester Stallion — booking site
+# Sylvester Stallion — giveaway site
 
-One Next.js app. Dashboard, one-on-one bookings, meet &amp; greet reservations,
-private chat threads, giveaways, a full admin desk, and a PWA mobile shell.
-Deploys to Vercel as-is.
+One Next.js app. Giveaway-focused dashboard with a large gift box carrying the
+admin-editable activation fee, public giveaways, private chat threads straight
+to the admin, a full admin desk, and a PWA mobile shell. Deploys to Vercel as-is.
 
 ## Routes
 
 | Route | What it does |
 |---|---|
-| `/` | Dashboard — banner, announcement, hero, tier cards, stops, draws, contact form |
-| `/booking` | Tier picker + slot request (tiers/slots come from admin content) |
-| `/meet-greet` | City/date reservation, seat cap from admin content |
-| `/chat` | Private thread, polls every 8s, thread id in `localStorage` |
+| `/` | Dashboard — banner, announcement, hero, stats, large gift box with activation fee, live draws, private chat + contact form |
 | `/giveaways` | Public draws with prize images, one entry per email |
+| `/chat` | Private thread to the admin, polls every 8s, thread id in `localStorage`; every visitor can open one |
 | `/admin` | The desk — cookie login, everything below |
 | `/offline` | PWA offline fallback |
+
+A floating **Private chat** button sits on every public page (except `/chat` and
+`/admin`), so any visitor can reach the admin without hunting for a link.
 
 ## Languages (auto-detect + 14 locales)
 
@@ -42,30 +43,28 @@ desk is pinned to English / LTR.
 - `lib/i18n/meta.ts` — locale list, native names, Intl date locales, direction,
   cookie name, `isLocale` — safe to import in client components.
 - `lib/i18n/index.ts` + `lib/i18n/<code>.ts` — the 14 dictionaries (nav,
-  dashboard labels and CTAs, booking, meet & greet, chat, giveaways, contact,
-  footer, 404, offline, error; shared labels incl. the activation fee).
+  dashboard labels and CTAs, gift box copy, chat, giveaways, contact, footer,
+  404, offline, error; shared labels incl. the activation fee).
 - `lib/locale.ts` — `localeFromAcceptLanguage`, `localeFromCountry`,
   `localeFromTimezone`, `detectLocale`, `getLocaleState`
   (`{ locale, auto }`), `getLocale`, `getDict`.
 - `components/LocaleToggle.tsx` — Auto + language picker; also follows cookie
   changes made in another tab when the window regains focus.
-- Dates (`formatDate`, `formatWhen`), giveaway timestamps and `Intl` formatting
+- Dates (`formatDay`, `formatWhen`), giveaway timestamps and `Intl` formatting
   use the active locale.
 
-Content edited in **Admin → Site Content** (hero lines, tiers, cities, brand,
-announcement, activation fee) and admin-created giveaways/gifts are stored once
-and shown as entered in every language.
+Content edited in **Admin → Site Content** (hero lines, brand, announcement,
+activation fee, reply window, email, socials) and admin-created
+giveaways/gifts are stored once and shown as entered in every language.
 
-## Pricing — package activation fee
+## Pricing — package activation fee on the gift box
 
-The public site no longer shows per-tier prices. Instead it shows one
-admin-editable **package activation fee** (`SiteContent.activationFee`, default
-$149): on the dashboard tier cards and stat hint, the booking page tier cards,
-and the booking form tier picker and submit label. Change it in
+The public site shows a single admin-editable **package activation fee**
+(`SiteContent.activationFee`, default $149) printed on a large gift box on the
+dashboard, replacing the old tier cards. Change it in
 **Admin → Site Content → Pricing → Package activation fee (USD)** and save; the
-public pages update on the next load. The API clamps it to a whole dollar amount
-from 0 to 1,000,000. `TierContent.price` stays in stored tiers only for
-backwards compatibility — it is no longer edited or displayed.
+public page updates on the next load. The API clamps it to a whole dollar amount
+from 0 to 1,000,000.
 
 ## Admin desk (`/admin`)
 
@@ -75,16 +74,13 @@ Sessions are random 32-byte tokens in the store, 12h TTL, httpOnly cookie.
 
 Tabs:
 
-- **Overview** — counts, pending, latest bookings and inbox.
+- **Overview** — inbox / giveaway / live-draw counts, latest inbox and latest draws.
 - **Inbox** — every chat thread and contact message in one list. Read a thread,
   reply as Sylvester (appears on the client's `/chat` page), delete.
-- **Bookings** — confirm / pending / decline / delete.
-- **Meet & Greet** — same for reservations.
 - **Giveaways** — create a draw with an uploaded image or a gift from the
   gallery, draw a winner, delete.
 - **Site Content** — hero lines + paragraph, announcement bar, brand name,
-  package activation fee, tiers (add/remove, label/blurb/perks), cities,
-  booking slots, seat cap, reply-window stat, public email, social links,
+  package activation fee, reply-window stat, public email, social links,
   banner URL.
 - **Gift Gallery** — upload gift images (PNG/JPEG/WebP/GIF, ≤1.6 MB), name them,
   they show in the gallery and can be attached to any giveaway.
@@ -95,11 +91,9 @@ Tabs:
 |---|---|---|
 | `/api/admin/session` | `POST` login, `DELETE` logout, `GET` status | public / cookie |
 | `/api/admin/data` | `GET` everything for the desk | cookie |
-| `/api/admin/mutate` | `POST` `{kind, ...}` — statuses, replies, draws, creates, deletes | cookie |
+| `/api/admin/mutate` | `POST` `{kind, ...}` — replies, draws, creates, deletes | cookie |
 | `/api/admin/content` | `GET` / `PUT` site content | cookie |
 | `/api/admin/upload` | `POST` multipart image → data URL | cookie |
-| `/api/bookings` | `POST` create; `GET` list | `GET` cookie or `x-admin-key` |
-| `/api/meet-greet` | `POST` create; `GET` list | `GET` cookie or `x-admin-key` |
 | `/api/chat` | `POST` open thread, `GET` messages, `PUT` message | `PUT` as Sylvester needs the cookie |
 | `/api/contact` | `POST` message → admin inbox | public |
 | `/api/giveaways` | `GET` public list; `POST` create | `POST` cookie or `x-admin-key` |
@@ -139,10 +133,10 @@ Set in **Project → Settings → Environment Variables**:
 ## Storage — read before launch
 
 Without the two `KV_*` vars the site runs on an **in-memory store** — the desk
-shows an "in-memory preview" chip when that is active. Bookings, inbox, content
-edits, and uploaded gifts all reset on cold start or redeploy. Vercel's FS is
-read-only, so there is no JSON-file fallback. Add Upstash for persistence; the
-adapter switches on env presence, no code change.
+shows an "in-memory preview" chip when that is active. Chats, inbox, content
+edits, giveaways, and uploaded gifts all reset on cold start or redeploy.
+Vercel's FS is read-only, so there is no JSON-file fallback. Add Upstash for
+persistence; the adapter switches on env presence, no code change.
 
 Uploaded images are stored as data URLs inside the content/giveaway record
 (≤1.6 MB each). For many large images move to Vercel Blob — `lib/store.ts` and
@@ -151,7 +145,7 @@ Uploaded images are stored as data URLs inside the content/giveaway record
 ## PWA
 
 - `app/manifest.ts` — standalone display, theme `#07070a`, shortcuts to
-  booking / meet & greet / giveaways / chat.
+  giveaways / private chat.
 - `public/sw.js` — precaches the offline page and icons; network-first for
   navigations with cache fallback; never caches `/api/*` or `/admin`.
 - `components/PwaRegister.tsx` — registers the worker in production only.
@@ -168,7 +162,7 @@ Set a different banner path in **Site Content → Banner URL**, or swap the file
 
 ```
 app/                routes, API handlers, layout, metadata, manifest
-components/         Nav, Footer, Banner, forms, chat, giveaways
+components/         Nav, Footer, Banner, GiftBox, ChatFab, forms, chat, giveaways
 components/admin/   login, desk shell, inbox, content editor, giveaway/gift admin
 lib/                types, store adapter, content model, auth, validation, site constants
 lib/i18n/           14 locale dictionaries + meta (names, Intl locales, direction)

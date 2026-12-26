@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { bookings, chat, contact, giveaways, meetGreets, storeBackend } from "@/lib/store";
+import { chat, contact, giveaways, storeBackend } from "@/lib/store";
 import { getContent } from "@/lib/content";
 
 export const runtime = "nodejs";
@@ -10,9 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const [bk, mg, threads, ms, gw, content] = await Promise.all([
-    bookings.list(),
-    meetGreets.list(),
+  const [threads, ms, gw, content] = await Promise.all([
     chat.threads(),
     contact.list(),
     giveaways.list(),
@@ -29,8 +27,6 @@ export async function GET() {
 
   return NextResponse.json({
     backend: storeBackend,
-    bookings: bk.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    meetGreets: mg.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     threads: withMessages.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     contact: ms.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     giveaways: gw.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),

@@ -18,7 +18,7 @@ export function Banner({ src = "/banner.jpg" }: { src?: string }) {
 /** Portrait hero panel used on the dashboard. */
 export function PortraitBanner({
   src = "/banner.jpg",
-  note = "Bookings open · EST",
+  note = "Giveaways open · EST",
 }: {
   src?: string;
   note?: string;

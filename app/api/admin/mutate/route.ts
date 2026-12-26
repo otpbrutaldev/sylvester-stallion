@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { bookings, chat, contact, giveaways, meetGreets, newId } from "@/lib/store";
+import { chat, contact, giveaways, newId } from "@/lib/store";
 import { str } from "@/lib/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Kind =
-  | "booking_status"
-  | "meet_status"
-  | "booking_delete"
-  | "meet_delete"
   | "thread_reply"
   | "thread_delete"
   | "contact_delete"
@@ -34,36 +30,6 @@ export async function POST(req: Request) {
   const id = str(b.id, 60);
 
   switch (kind) {
-    case "booking_status": {
-      const status = str(b.status, 12);
-      if (!["pending", "confirmed", "declined"].includes(status))
-        return NextResponse.json({ error: "bad_status" }, { status: 422 });
-      const updated = await bookings.update(id, {
-        status: status as "pending" | "confirmed" | "declined",
-      });
-      if (!updated) return NextResponse.json({ error: "not_found" }, { status: 404 });
-      return NextResponse.json({ ok: true, booking: updated });
-    }
-
-    case "meet_status": {
-      const status = str(b.status, 12);
-      if (!["pending", "confirmed", "declined"].includes(status))
-        return NextResponse.json({ error: "bad_status" }, { status: 422 });
-      const updated = await meetGreets.update(id, {
-        status: status as "pending" | "confirmed" | "declined",
-      });
-      if (!updated) return NextResponse.json({ error: "not_found" }, { status: 404 });
-      return NextResponse.json({ ok: true, meetGreet: updated });
-    }
-
-    case "booking_delete":
-      await bookings.remove(id);
-      return NextResponse.json({ ok: true });
-
-    case "meet_delete":
-      await meetGreets.remove(id);
-      return NextResponse.json({ ok: true });
-
     case "thread_reply": {
       const text = str(b.body, 4000);
       if (!text) return NextResponse.json({ error: "empty" }, { status: 422 });

@@ -30,12 +30,12 @@ export function ContactForm({ t }: { t: Dict }) {
       const json = await res.json();
       if (!res.ok) {
         setFields(json.fields ?? {});
-        setError(json.error === "validation" ? t.booking.checkFields : t.contact.fail);
+        setError(json.error === "validation" ? t.common.checkFields : t.contact.fail);
         return;
       }
       setSent(true);
     } catch {
-      setError(t.booking.network);
+      setError(t.common.network);
     } finally {
       setBusy(false);
     }

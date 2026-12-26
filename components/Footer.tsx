@@ -26,12 +26,11 @@ export function Footer({
         </div>
 
         <div>
-          <div className="label">{t.footer.book}</div>
+          <div className="label">{t.footer.explore}</div>
           <ul className="space-y-2 text-sm text-white/60">
-            <li><Link className="hover:text-gold-300" href="/booking">{t.footer.call}</Link></li>
-            <li><Link className="hover:text-gold-300" href="/meet-greet">{t.footer.meet}</Link></li>
-            <li><Link className="hover:text-gold-300" href="/chat">{t.footer.chat}</Link></li>
             <li><Link className="hover:text-gold-300" href="/giveaways">{t.footer.giveaways}</Link></li>
+            <li><Link className="hover:text-gold-300" href="/chat">{t.footer.chat}</Link></li>
+            <li><Link className="hover:text-gold-300" href="/">{t.nav.dashboard}</Link></li>
           </ul>
         </div>
 

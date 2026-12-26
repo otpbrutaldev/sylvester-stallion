@@ -1,26 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { SiteContent, TierContent } from "@/lib/content";
-
-function Lines({ value, onChange, rows = 4 }: { value: string[]; onChange: (v: string[]) => void; rows?: number }) {
-  const joined = value.join("\n");
-  const [text, setText] = useState(joined);
-  useEffect(() => {
-    setText(joined);
-  }, [joined]);
-  return (
-    <textarea
-      className="input resize-y font-mono text-xs"
-      rows={rows}
-      value={text}
-      onChange={(e) => {
-        setText(e.target.value);
-        onChange(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean));
-      }}
-    />
-  );
-}
+import type { SiteContent } from "@/lib/content";
 
 export function ContentEditor({
   content,
@@ -50,13 +31,6 @@ export function ContentEditor({
     setDraft((d) => ({ ...d, socials: { ...d.socials, [key]: value } }));
   }
 
-  function setTier(idx: number, patch: Partial<TierContent>) {
-    setDraft((d) => ({
-      ...d,
-      tiers: d.tiers.map((t, i) => (i === idx ? { ...t, ...patch } : t)),
-    }));
-  }
-
   async function save(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -68,7 +42,6 @@ export function ContentEditor({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(draft),
       });
-      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErr("Save failed.");
         return;
@@ -136,85 +109,8 @@ export function ContentEditor({
             />
           </div>
           <p className="text-xs leading-relaxed text-white/45">
-            This single amount is shown on the dashboard, the booking page and the booking form instead of
-            per-tier prices. Changes apply as soon as you save.
+            Displayed on the large gift box on the dashboard. Changes apply as soon as you save.
           </p>
-        </div>
-      </div>
-
-      <div className="card space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-lg font-bold text-white">Tiers</h3>
-          <button
-            type="button"
-            className="btn-ghost !px-3 !py-1.5 !text-xs"
-            onClick={() =>
-              set("tiers", [
-                ...draft.tiers,
-                {
-                  id: `tier-${Date.now().toString(36)}`,
-                  label: "New tier",
-                  price: 0,
-                  blurb: "",
-                  perks: [],
-                },
-              ])
-            }
-          >
-            + Add tier
-          </button>
-        </div>
-        {draft.tiers.map((t, i) => (
-          <div key={t.id} className="rounded-xl border border-white/10 bg-ink-900/50 p-4">
-            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-              <div>
-                <label className="label">Label</label>
-                <input className="input" value={t.label} onChange={(e) => setTier(i, { label: e.target.value })} />
-              </div>
-              <div>
-                <label className="label">Blurb</label>
-                <input className="input" value={t.blurb} onChange={(e) => setTier(i, { blurb: e.target.value })} />
-              </div>
-              <div className="flex items-end">
-                <button
-                  type="button"
-                  className="btn-ghost !px-3 !py-2.5 !text-xs !text-ember-500"
-                  disabled={draft.tiers.length <= 1}
-                  onClick={() => set("tiers", draft.tiers.filter((_, x) => x !== i))}
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-            <div className="mt-3">
-              <label className="label">Perks (one per line)</label>
-              <Lines value={t.perks} onChange={(perks) => setTier(i, { perks })} rows={3} />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="card space-y-4">
-        <h3 className="font-display text-lg font-bold text-white">Meet &amp; greet</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="c-cap">Seats per stop</label>
-            <input id="c-cap" className="input" type="number" min={1} max={10000} value={draft.capacity} onChange={(e) => set("capacity", Number(e.target.value))} />
-          </div>
-          <div>
-            <label className="label" htmlFor="c-rw">Reply window stat</label>
-            <input id="c-rw" className="input" value={draft.replyWindow} onChange={(e) => set("replyWindow", e.target.value)} />
-          </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="label">Cities (one per line)</label>
-            <Lines value={draft.cities} onChange={(v) => set("cities", v)} rows={6} />
-          </div>
-          <div>
-            <label className="label">Booking slots (HH:MM, one per line)</label>
-            <Lines value={draft.slots} onChange={(v) => set("slots", v)} rows={6} />
-          </div>
         </div>
       </div>
 
@@ -228,6 +124,10 @@ export function ContentEditor({
           <div>
             <label className="label" htmlFor="c-banner">Banner image path / URL</label>
             <input id="c-banner" className="input" value={draft.bannerUrl} onChange={(e) => set("bannerUrl", e.target.value)} />
+          </div>
+          <div>
+            <label className="label" htmlFor="c-rw">Reply window stat</label>
+            <input id="c-rw" className="input" value={draft.replyWindow} onChange={(e) => set("replyWindow", e.target.value)} />
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">

@@ -1,10 +1,8 @@
 import type {
-  Booking,
   ChatMessage,
   ChatThread,
   ContactMessage,
   Giveaway,
-  MeetGreet,
 } from "./types";
 
 /**
@@ -16,10 +14,10 @@ import type {
  *
  * The in-memory store lives on the module instance, so it survives across
  * requests on a warm lambda but NOT across cold starts or redeploys. Fine for
- * a demo, not for real bookings. Point it at Upstash before launch.
+ * a demo, not for real data. Point it at Upstash before launch.
  *
  * Read-modify-write on a list is not atomic against concurrent lambdas. For a
- * one-man booking page that is acceptable; if volume grows, move the mutation
+ * small giveaway site that is acceptable; if volume grows, move the mutation
  * to a Lua script or a real database.
  */
 
@@ -28,7 +26,10 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const PREFIX = "ss:";
 const useKv = Boolean(KV_URL && KV_TOKEN);
 
-const memory = new Map<string, string>();
+// Pin the fallback to globalThis so every route bundle in one Node process
+// (next dev compiles routes separately) shares the same in-memory data.
+const globalStore = globalThis as typeof globalThis & { __ssMemoryStore?: Map<string, string> };
+const memory = (globalStore.__ssMemoryStore ??= new Map<string, string>());
 
 async function kvGet<T>(key: string): Promise<T | null> {
   if (!useKv) {
@@ -77,46 +78,6 @@ export function newId(prefix: string): string {
   const rand = globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 12);
   return `${prefix}_${rand}`;
 }
-
-/* ---------------------------------- bookings --------------------------------- */
-
-export const bookings = {
-  list: () => kvGet<Booking[]>("bookings").then((x) => x ?? []),
-  create: (b: Booking) => push("bookings", b),
-  update: async (id: string, patch: Partial<Booking>) => {
-    const all = (await kvGet<Booking[]>("bookings")) ?? [];
-    const next = all.map((b) => (b.id === id ? { ...b, ...patch } : b));
-    await replace("bookings", next);
-    return next.find((b) => b.id === id) ?? null;
-  },
-  remove: async (id: string) => {
-    const all = (await kvGet<Booking[]>("bookings")) ?? [];
-    await replace(
-      "bookings",
-      all.filter((b) => b.id !== id),
-    );
-  },
-};
-
-/* --------------------------------- meet-greet -------------------------------- */
-
-export const meetGreets = {
-  list: () => kvGet<MeetGreet[]>("meetgreets").then((x) => x ?? []),
-  create: (m: MeetGreet) => push("meetgreets", m),
-  update: async (id: string, patch: Partial<MeetGreet>) => {
-    const all = (await kvGet<MeetGreet[]>("meetgreets")) ?? [];
-    const next = all.map((m) => (m.id === id ? { ...m, ...patch } : m));
-    await replace("meetgreets", next);
-    return next.find((m) => m.id === id) ?? null;
-  },
-  remove: async (id: string) => {
-    const all = (await kvGet<MeetGreet[]>("meetgreets")) ?? [];
-    await replace(
-      "meetgreets",
-      all.filter((m) => m.id !== id),
-    );
-  },
-};
 
 /* ----------------------------------- chat ----------------------------------- */
 

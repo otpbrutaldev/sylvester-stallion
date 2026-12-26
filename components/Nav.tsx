@@ -12,10 +12,8 @@ export function Nav({ locale, auto, t }: { locale: Locale; auto: boolean; t: Dic
 
   const links = [
     { href: "/", label: t.nav.dashboard },
-    { href: "/booking", label: t.nav.booking },
-    { href: "/meet-greet", label: t.nav.meet },
-    { href: "/chat", label: t.nav.chat },
     { href: "/giveaways", label: t.nav.giveaways },
+    { href: "/chat", label: t.nav.chat },
   ];
 
   return (
@@ -54,8 +52,8 @@ export function Nav({ locale, auto, t }: { locale: Locale; auto: boolean; t: Dic
             );
           })}
           <LocaleToggle initial={locale} initialAuto={auto} label={t.nav.language} autoLabel={t.nav.auto} />
-          <Link href="/booking" className="btn-gold ms-2 !px-4 !py-2">
-            {t.nav.book}
+          <Link href="/giveaways" className="btn-gold ms-2 !px-4 !py-2">
+            {t.nav.enter}
           </Link>
         </nav>
 
@@ -80,7 +78,7 @@ export function Nav({ locale, auto, t }: { locale: Locale; auto: boolean; t: Dic
 
       {open && (
         <div className="border-t border-white/10 bg-ink-950 md:hidden">
-          <nav className="wrap flex flex-col py-2">
+          <nav className="wrap flex flex-col gap-1 py-3">
             {links.map((l) => (
               <Link
                 key={l.href}
@@ -91,6 +89,9 @@ export function Nav({ locale, auto, t }: { locale: Locale; auto: boolean; t: Dic
                 {l.label}
               </Link>
             ))}
+            <Link href="/giveaways" onClick={() => setOpen(false)} className="btn-gold mt-2">
+              {t.nav.enter}
+            </Link>
           </nav>
         </div>
       )}

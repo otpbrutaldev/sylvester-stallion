@@ -1,13 +1,4 @@
 import { contentStore } from "./store";
-import { TIER_META } from "./types";
-
-export interface TierContent {
-  id: string;
-  label: string;
-  price: number;
-  blurb: string;
-  perks: string[];
-}
 
 export interface GiftItem {
   id: string;
@@ -22,55 +13,34 @@ export interface SiteContent {
   announcement: string;
   email: string;
   socials: { x: string; instagram: string; youtube: string };
-  tiers: TierContent[];
-  cities: string[];
-  slots: string[];
-  capacity: number;
   replyWindow: string;
   bannerUrl: string;
-  /** Single package activation fee shown everywhere instead of per-tier prices. */
+  /** Single package activation fee shown on the big gift box. */
   activationFee: number;
   gifts: GiftItem[];
   updatedAt: string;
 }
 
+export const DEFAULT_ACTIVATION_FEE = 149;
+
 export const DEFAULT_CONTENT: SiteContent = {
   brand: "Sylvester Stallion",
   hero: {
-    line1: "Book the bench.",
-    line2: "Meet the man.",
-    line3: "Win the drop.",
-    sub: "One-on-one calls, in-person meet & greets, private chat threads, and a monthly giveaway. Pick a lane and the desk handles the rest.",
+    line1: "Enter the drop.",
+    line2: "Win the box.",
+    line3: "Straight from the desk.",
+    sub: "Giveaways, signed gifts, and a private line to the desk. Every drop is free to enter — no purchase, no middlemen.",
   },
   announcement: "",
-  email: "bookings@sylvesterstallion.com",
+  email: "desk@sylvesterstallion.com",
   socials: {
     x: "https://x.com/",
     instagram: "https://instagram.com/",
     youtube: "https://youtube.com/",
   },
-  tiers: (["standard", "premium", "vip"] as const).map((id) => ({
-    id,
-    label: TIER_META[id].label,
-    price: TIER_META[id].price,
-    blurb: TIER_META[id].blurb,
-    perks: [...TIER_META[id].perks],
-  })),
-  cities: [
-    "New York, NY",
-    "Los Angeles, CA",
-    "Chicago, IL",
-    "Miami, FL",
-    "Austin, TX",
-    "London, UK",
-    "Berlin, DE",
-    "Tokyo, JP",
-  ],
-  slots: ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
-  capacity: 40,
   replyWindow: "< 24h",
   bannerUrl: "/banner.jpg",
-  activationFee: TIER_META.standard.price,
+  activationFee: DEFAULT_ACTIVATION_FEE,
   gifts: [],
   updatedAt: new Date(0).toISOString(),
 };
@@ -84,21 +54,21 @@ export function normalizeFee(value: unknown, fallback: number): number {
 
 /** Read the live site content, falling back to defaults on a cold store. */
 export async function getContent(): Promise<SiteContent> {
-  const stored = await contentStore.get<SiteContent | null>(null);
+  const stored = await contentStore.get<Partial<SiteContent> | null>(null);
   if (!stored) return DEFAULT_CONTENT;
   // Merge so a content record written before a field existed still renders.
   return {
-    ...DEFAULT_CONTENT,
-    ...stored,
+    brand: stored.brand ?? DEFAULT_CONTENT.brand,
+    hero: { ...DEFAULT_CONTENT.hero, ...stored.hero },
+    announcement: stored.announcement ?? DEFAULT_CONTENT.announcement,
+    email: stored.email ?? DEFAULT_CONTENT.email,
+    socials: { ...DEFAULT_CONTENT.socials, ...stored.socials },
+    replyWindow: stored.replyWindow ?? DEFAULT_CONTENT.replyWindow,
     // Migrate the old placeholder path to the real banner photo.
     bannerUrl: !stored.bannerUrl || stored.bannerUrl === "/banner.svg" ? DEFAULT_CONTENT.bannerUrl : stored.bannerUrl,
     activationFee: normalizeFee(stored.activationFee, DEFAULT_CONTENT.activationFee),
-    hero: { ...DEFAULT_CONTENT.hero, ...stored.hero },
-    socials: { ...DEFAULT_CONTENT.socials, ...stored.socials },
-    tiers: Array.isArray(stored.tiers) && stored.tiers.length > 0 ? stored.tiers : DEFAULT_CONTENT.tiers,
-    cities: Array.isArray(stored.cities) && stored.cities.length > 0 ? stored.cities : DEFAULT_CONTENT.cities,
-    slots: Array.isArray(stored.slots) && stored.slots.length > 0 ? stored.slots : DEFAULT_CONTENT.slots,
     gifts: Array.isArray(stored.gifts) ? stored.gifts : [],
+    updatedAt: stored.updatedAt ?? DEFAULT_CONTENT.updatedAt,
   };
 }
 
@@ -107,25 +77,8 @@ export async function saveContent(next: SiteContent): Promise<SiteContent> {
     ...next,
     updatedAt: new Date().toISOString(),
     activationFee: normalizeFee(next.activationFee, DEFAULT_CONTENT.activationFee),
-    tiers: next.tiers
-      .filter((t) => t.label.trim().length > 0)
-      .map((t) => ({
-        ...t,
-        id: t.id || slug(t.label),
-        price: Number.isFinite(t.price) ? Math.max(0, Math.round(t.price)) : 0,
-        perks: t.perks.filter((p) => p.trim().length > 0),
-      })),
-    cities: next.cities.filter((c) => c.trim().length > 0),
-    slots: next.slots.filter((s) => /^([01]\d|2[0-3]):([0-5]\d)$/.test(s)),
+    gifts: Array.isArray(next.gifts) ? next.gifts : [],
   };
   await contentStore.set(clean);
   return clean;
-}
-
-export function slug(input: string): string {
-  return input
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 32);
 }

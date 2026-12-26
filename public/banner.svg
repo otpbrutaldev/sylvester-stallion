@@ -53,12 +53,12 @@
   <text x="108" y="248" font-family="Georgia, 'Times New Roman', serif" font-size="104" font-weight="700" fill="#f4efe2">SYLVESTER</text>
   <text x="108" y="352" font-family="Georgia, 'Times New Roman', serif" font-size="104" font-weight="700" fill="url(#gold)">STALLION</text>
 
-  <text x="114" y="404" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="4" fill="#9aa1b2">BOOKINGS · MEET &amp; GREET · PRIVATE CHAT · GIVEAWAYS</text>
+  <text x="114" y="404" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="4" fill="#9aa1b2">GIVEAWAYS · GIFT DROPS · PRIVATE CHAT</text>
 
   <g transform="translate(114 436)">
     <rect width="230" height="46" rx="23" fill="none" stroke="#c8a24a" stroke-opacity="0.55"/>
     <circle cx="28" cy="23" r="5" fill="#c8a24a"/>
-    <text x="48" y="30" font-family="Helvetica, Arial, sans-serif" font-size="15" letter-spacing="2" fill="#e8cf8a">TAKING BOOKINGS</text>
+    <text x="48" y="30" font-family="Helvetica, Arial, sans-serif" font-size="15" letter-spacing="2" fill="#e8cf8a">GIVEAWAYS OPEN</text>
   </g>
 
   <!-- bottom rule -->

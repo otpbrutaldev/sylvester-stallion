@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { ChatFab } from "@/components/ChatFab";
 import { Nav } from "@/components/Nav";
 import { FooterLive } from "@/components/FooterLive";
 import { PwaRegister } from "@/components/PwaRegister";
@@ -15,11 +16,11 @@ export const metadata: Metadata = {
     template: `%s · ${SITE.name}`,
   },
   description:
-    "Book a one-on-one with Sylvester Stallion. Meet & greet dates, private chat, and monthly giveaways.",
+    "Enter free giveaways from Sylvester Stallion. Gift drops, signed prizes, and a private chat straight to the desk.",
   openGraph: {
     title: `${SITE.name} — ${SITE.tagline}`,
     description:
-      "Book a one-on-one with Sylvester Stallion. Meet & greet dates, private chat, and monthly giveaways.",
+      "Enter free giveaways from Sylvester Stallion. Gift drops, signed prizes, and a private chat straight to the desk.",
     images: ["/banner.jpg"],
     type: "website",
   },
@@ -63,6 +64,7 @@ export default function RootLayout({
         <Nav locale={locale} auto={auto} t={t} />
         <main id="main">{children}</main>
         <FooterLive />
+        <ChatFab label={t.nav.chat} />
         <PwaRegister />
       </body>
     </html>

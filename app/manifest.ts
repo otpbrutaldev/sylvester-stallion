@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Sylvester Stallion — Book the bench",
+    name: "Sylvester Stallion — Giveaway desk",
     short_name: "Stallion",
     description:
-      "Bookings, meet & greets, private chat, and giveaways. Straight from the desk.",
+      "Free giveaways, gift drops, and a private chat straight to the desk.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -34,8 +34,6 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     shortcuts: [
-      { name: "Book a one-on-one", url: "/booking" },
-      { name: "Meet & greet", url: "/meet-greet" },
       { name: "Giveaways", url: "/giveaways" },
       { name: "Private chat", url: "/chat" },
     ],

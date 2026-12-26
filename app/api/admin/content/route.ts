@@ -34,7 +34,6 @@ export async function PUT(req: Request) {
     bannerUrl: str(b.bannerUrl ?? current.bannerUrl, 300),
     activationFee: normalizeFee(b.activationFee ?? current.activationFee, current.activationFee),
     replyWindow: str(b.replyWindow ?? current.replyWindow, 40),
-    capacity: Math.max(1, Math.min(10000, Number(b.capacity ?? current.capacity) || 40)),
     hero: {
       line1: str(hero.line1 ?? current.hero.line1, 80),
       line2: str(hero.line2 ?? current.hero.line2, 80),
@@ -46,9 +45,6 @@ export async function PUT(req: Request) {
       instagram: str(socials.instagram ?? current.socials.instagram, 300),
       youtube: str(socials.youtube ?? current.socials.youtube, 300),
     },
-    tiers: Array.isArray(b.tiers) ? b.tiers : current.tiers,
-    cities: Array.isArray(b.cities) ? b.cities.map((c) => String(c)) : current.cities,
-    slots: Array.isArray(b.slots) ? b.slots.map((s) => String(s)) : current.slots,
     gifts: Array.isArray(b.gifts) ? b.gifts : current.gifts,
   };
 

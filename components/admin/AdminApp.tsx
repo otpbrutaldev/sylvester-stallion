@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AdminData } from "./types";
-import { fmt, mutate, StatusPill, type AdminTab } from "./admin";
+import { fmt, type AdminTab } from "./admin";
 import { ContentEditor } from "./ContentEditor";
 import { GiveawaysAdmin, GiftsPanel } from "./GiveawayAdmin";
 import { InboxPanel } from "./InboxPanel";
@@ -13,7 +13,6 @@ export function AdminApp() {
   const [data, setData] = useState<AdminData | null>(null);
   const [tab, setTab] = useState<AdminTab>("overview");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -43,14 +42,6 @@ export function AdminApp() {
     router.refresh();
   }
 
-  async function act(payload: Record<string, unknown>) {
-    setBusy(true);
-    const res = await mutate(payload);
-    setBusy(false);
-    if (res.ok) await load();
-    else setError(`Action failed: ${res.error ?? "unknown"}`);
-  }
-
   const inboxCount = (data?.threads.length ?? 0) + (data?.contact.length ?? 0);
 
   if (error && !data) {
@@ -71,15 +62,15 @@ export function AdminApp() {
   const TABS: { id: AdminTab; label: string; badge?: number }[] = [
     { id: "overview", label: "Overview" },
     { id: "inbox", label: "Inbox", badge: inboxCount },
-    { id: "bookings", label: "Bookings" },
-    { id: "meet", label: "Meet & Greet" },
     { id: "giveaways", label: "Giveaways" },
     { id: "content", label: "Site Content" },
     { id: "design", label: "Gift Gallery" },
   ];
 
-  const pendingBookings = data.bookings.filter((b) => b.status === "pending").length;
-  const pendingMeet = data.meetGreets.filter((m) => m.status === "pending").length;
+  const liveDraws = data.giveaways.filter(
+    (g) => !g.winner && new Date(g.closesAt).getTime() > Date.now(),
+  );
+  const totalEntries = data.giveaways.reduce((n, g) => n + g.entries.length, 0);
 
   return (
     <div className="wrap max-w-6xl py-10 sm:py-12">
@@ -96,7 +87,7 @@ export function AdminApp() {
 
       {data.backend !== "upstash" && (
         <p className="mt-4 rounded-xl border border-gold-500/30 bg-gold-500/10 px-4 py-3 text-xs text-gold-300">
-          In-memory store active. Bookings, inbox, content and uploads reset on cold start. Add KV_REST_API_URL and KV_REST_API_TOKEN in Vercel to persist.
+          In-memory store active. Chats, inbox, content and uploads reset on cold start. Add KV_REST_API_URL and KV_REST_API_TOKEN in Vercel to persist.
         </p>
       )}
 
@@ -126,45 +117,25 @@ export function AdminApp() {
       <div className="mt-7">
         {tab === "overview" && (
           <div className="space-y-8">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <button type="button" onClick={() => setTab("inbox")} className="card text-left hover:border-gold-500/40">
                 <div className="label">Inbox</div>
                 <div className="font-display text-3xl font-bold text-white">{inboxCount}</div>
                 <div className="mt-1 text-xs text-white/40">{data.threads.length} chats · {data.contact.length} contacts</div>
               </button>
-              <button type="button" onClick={() => setTab("bookings")} className="card text-left hover:border-gold-500/40">
-                <div className="label">Bookings</div>
-                <div className="font-display text-3xl font-bold text-white">{data.bookings.length}</div>
-                <div className="mt-1 text-xs text-gold-300">{pendingBookings} pending</div>
-              </button>
-              <button type="button" onClick={() => setTab("meet")} className="card text-left hover:border-gold-500/40">
-                <div className="label">Meet &amp; greet</div>
-                <div className="font-display text-3xl font-bold text-white">{data.meetGreets.length}</div>
-                <div className="mt-1 text-xs text-gold-300">{pendingMeet} pending</div>
-              </button>
               <button type="button" onClick={() => setTab("giveaways")} className="card text-left hover:border-gold-500/40">
                 <div className="label">Giveaways</div>
                 <div className="font-display text-3xl font-bold text-white">{data.giveaways.length}</div>
-                <div className="mt-1 text-xs text-white/40">{data.giveaways.reduce((n, g) => n + g.entries.length, 0)} entries</div>
+                <div className="mt-1 text-xs text-white/40">{totalEntries} entries</div>
+              </button>
+              <button type="button" onClick={() => setTab("giveaways")} className="card text-left hover:border-gold-500/40">
+                <div className="label">Live draws</div>
+                <div className="font-display text-3xl font-bold text-white">{liveDraws.length}</div>
+                <div className="mt-1 text-xs text-gold-300">Open right now</div>
               </button>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div>
-                <div className="label">Latest bookings</div>
-                <div className="space-y-2">
-                  {data.bookings.slice(0, 5).map((b) => (
-                    <div key={b.id} className="card flex items-center justify-between gap-3 !p-4">
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-white">{b.name}</div>
-                        <div className="truncate text-xs text-white/45">{b.date} {b.slot} · {b.tier}</div>
-                      </div>
-                      <StatusPill status={b.status} />
-                    </div>
-                  ))}
-                  {data.bookings.length === 0 && <div className="card muted">No bookings yet.</div>}
-                </div>
-              </div>
               <div>
                 <div className="label">Latest inbox</div>
                 <div className="space-y-2">
@@ -184,96 +155,31 @@ export function AdminApp() {
                   {inboxCount === 0 && <div className="card muted">Inbox is empty.</div>}
                 </div>
               </div>
+              <div>
+                <div className="label">Latest giveaways</div>
+                <div className="space-y-2">
+                  {data.giveaways.slice(0, 5).map((g) => {
+                    const closed = Boolean(g.winner) || new Date(g.closesAt).getTime() < Date.now();
+                    return (
+                      <div key={g.id} className="card flex items-center justify-between gap-3 !p-4">
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-white">{g.title}</div>
+                          <div className="truncate text-xs text-white/45">{g.prize} · {g.entries.length} entries</div>
+                        </div>
+                        <span className={`chip shrink-0 ${closed ? "!text-white/40" : "!text-gold-300"}`}>
+                          {closed ? "Closed" : "Open"}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {data.giveaways.length === 0 && <div className="card muted">No draws yet.</div>}
+                </div>
+              </div>
             </div>
           </div>
         )}
 
         {tab === "inbox" && <InboxPanel data={data} onChanged={() => void load()} />}
-
-        {tab === "bookings" && (
-          <div className="space-y-3">
-            {data.bookings.length === 0 && <div className="card muted">No bookings yet.</div>}
-            {data.bookings.map((b) => (
-              <div key={b.id} className="card !p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-semibold text-white">{b.name}</div>
-                    <a href={`mailto:${b.email}`} className="text-xs text-gold-300 hover:underline">{b.email}</a>
-                    <div className="mt-1 text-sm text-white/60">
-                      {b.date} · {b.slot} EST · <span className="capitalize">{b.tier}</span>
-                    </div>
-                    {b.notes && <p className="mt-2 max-w-2xl whitespace-pre-wrap text-sm text-white/50">{b.notes}</p>}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill status={b.status} />
-                    {(["confirmed", "pending", "declined"] as const).map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        disabled={busy || b.status === s}
-                        className={`btn-ghost !px-3 !py-1.5 !text-xs ${s === "declined" ? "!text-ember-500" : ""}`}
-                        onClick={() => void act({ kind: "booking_status", id: b.id, status: s })}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      disabled={busy}
-                      className="btn-ghost !px-3 !py-1.5 !text-xs !text-ember-500"
-                      onClick={() => void act({ kind: "booking_delete", id: b.id })}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {tab === "meet" && (
-          <div className="space-y-3">
-            {data.meetGreets.length === 0 && <div className="card muted">No reservations yet.</div>}
-            {data.meetGreets.map((m) => (
-              <div key={m.id} className="card !p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-semibold text-white">{m.name}</div>
-                    <a href={`mailto:${m.email}`} className="text-xs text-gold-300 hover:underline">{m.email}</a>
-                    <div className="mt-1 text-sm text-white/60">
-                      {m.city} · {m.date} · {m.guests} guest{m.guests === 1 ? "" : "s"}
-                    </div>
-                    {m.notes && <p className="mt-2 max-w-2xl whitespace-pre-wrap text-sm text-white/50">{m.notes}</p>}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill status={m.status} />
-                    {(["confirmed", "pending", "declined"] as const).map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        disabled={busy || m.status === s}
-                        className={`btn-ghost !px-3 !py-1.5 !text-xs ${s === "declined" ? "!text-ember-500" : ""}`}
-                        onClick={() => void act({ kind: "meet_status", id: m.id, status: s })}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      disabled={busy}
-                      className="btn-ghost !px-3 !py-1.5 !text-xs !text-ember-500"
-                      onClick={() => void act({ kind: "meet_delete", id: m.id })}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
         {tab === "giveaways" && <GiveawaysAdmin data={data} onChanged={() => void load()} />}
         {tab === "content" && <ContentEditor content={data.content} onSaved={() => void load()} />}
         {tab === "design" && <GiftsPanel data={data} onChanged={() => void load()} />}

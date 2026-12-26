@@ -1,14 +1,10 @@
-export type AdminTab = "overview" | "inbox" | "bookings" | "meet" | "giveaways" | "content" | "design";
+export type AdminTab = "overview" | "inbox" | "giveaways" | "content" | "design";
 
 export function fmt(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? iso
     : d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-}
-
-export function money(n: number): string {
-  return `$${n}`;
 }
 
 export function StatusPill({ status }: { status: string }) {
@@ -28,6 +24,6 @@ export async function mutate(payload: Record<string, unknown>): Promise<{ ok: bo
     body: JSON.stringify(payload),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) return { ok: false, error: (json as { error?: string }).error ?? "failed" };
+  if (!res.ok) return { ok: false, error: (json as { error?: string }).error };
   return { ok: true };
 }

@@ -103,7 +103,7 @@ function GiveawayCard({
       }
       onEntered(json.entries);
     } catch {
-      setError(t.booking.network);
+      setError(t.common.network);
     } finally {
       setBusy(false);
     }

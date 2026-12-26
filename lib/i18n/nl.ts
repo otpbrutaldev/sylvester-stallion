@@ -78,6 +78,12 @@ export const nl = {
     sendFail: "Bericht is niet verzonden. Probeer opnieuw.",
     loadFail: "Gesprek laden mislukt.",
     loading: "De balie laden…",
+    attach: "Foto toevoegen",
+    removePhoto: "Foto verwijderen",
+    photo: "Foto",
+    imageFail: "Kon deze afbeelding niet lezen. Probeer een andere foto.",
+    imageTooBig: "Deze foto is te groot. Probeer een kleinere.",
+    storageFull: "De apparaatopslag is vol. Verwijder enkele foto's en probeer het opnieuw.",
   },
   giveaways: {
     chip: "Gratis meedoen",
@@ -97,6 +103,7 @@ export const nl = {
     closedNow: "Deze trekking is net gesloten.",
     enterFail: "Meedoen mislukt. Probeer opnieuw.",
     none: "Geen trekkingen op het bord. De volgende komt binnenkort.",
+    gallery: "Cadeaugalerij",
   },
   contact: {
     title: "Bericht sturen",

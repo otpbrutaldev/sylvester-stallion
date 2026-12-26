@@ -78,6 +78,12 @@ export const fr = {
     sendFail: "Le message n'a pas été envoyé. Réessayez.",
     loadFail: "Impossible de charger le fil.",
     loading: "Chargement du bureau…",
+    attach: "Ajouter une photo",
+    removePhoto: "Retirer la photo",
+    photo: "Photo",
+    imageFail: "Impossible de lire cette image. Essayez une autre photo.",
+    imageTooBig: "Cette photo est trop volumineuse. Essayez-en une plus petite.",
+    storageFull: "Le stockage de l'appareil est plein. Supprimez des photos et réessayez.",
   },
   giveaways: {
     chip: "Participation gratuite",
@@ -97,6 +103,7 @@ export const fr = {
     closedNow: "Ce tirage vient de se clôturer.",
     enterFail: "Impossible de participer. Réessayez.",
     none: "Aucun tirage au tableau. Le prochain arrive bientôt.",
+    gallery: "Galerie des cadeaux",
   },
   contact: {
     title: "Envoyer un message",

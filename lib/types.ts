@@ -11,6 +11,8 @@ export interface ChatMessage {
   threadId: string;
   from: "fan" | "sylvester";
   body: string;
+  /** Optional photo attached to the message, stored as a compressed data URL. */
+  image?: string | null;
   createdAt: string;
 }
 

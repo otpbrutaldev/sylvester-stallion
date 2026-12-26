@@ -2,14 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { SiteContent } from "@/lib/content";
+import { isQuotaError, saveContent, useContent } from "@/lib/deviceStore";
 
-export function ContentEditor({
-  content,
-  onSaved,
-}: {
-  content: SiteContent;
-  onSaved: () => void;
-}) {
+export function ContentEditor() {
+  const content = useContent();
   const [draft, setDraft] = useState<SiteContent>(content);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -31,25 +27,20 @@ export function ContentEditor({
     setDraft((d) => ({ ...d, socials: { ...d.socials, [key]: value } }));
   }
 
-  async function save(e: FormEvent) {
+  function save(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setErr("");
     setMsg("");
     try {
-      const res = await fetch("/api/admin/content", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(draft),
-      });
-      if (!res.ok) {
-        setErr("Save failed.");
-        return;
-      }
-      setMsg("Saved. The public site is updated.");
-      onSaved();
-    } catch {
-      setErr("Network error. Try again.");
+      saveContent(draft);
+      setMsg("Saved on this device. The public site is updated.");
+    } catch (error) {
+      setErr(
+        isQuotaError(error)
+          ? "Device storage is full. Remove some gift images and try again."
+          : "Could not save on this device.",
+      );
     } finally {
       setBusy(false);
     }

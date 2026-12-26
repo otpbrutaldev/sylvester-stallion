@@ -78,6 +78,12 @@ export const de = {
     sendFail: "Nachricht wurde nicht gesendet. Versuch es erneut.",
     loadFail: "Chat konnte nicht geladen werden.",
     loading: "Schalter wird geladen…",
+    attach: "Foto hinzufügen",
+    removePhoto: "Foto entfernen",
+    photo: "Foto",
+    imageFail: "Dieses Bild konnte nicht gelesen werden. Versuche ein anderes Foto.",
+    imageTooBig: "Dieses Foto ist zu groß. Versuche ein kleineres.",
+    storageFull: "Der Gerätespeicher ist voll. Lösche einige Fotos und versuche es erneut.",
   },
   giveaways: {
     chip: "Kostenlose Teilnahme",
@@ -97,6 +103,7 @@ export const de = {
     closedNow: "Diese Ziehung ist gerade geschlossen.",
     enterFail: "Teilnahme nicht möglich. Versuch es erneut.",
     none: "Keine Ziehungen auf dem Plan. Die nächste kommt bald.",
+    gallery: "Geschenkgalerie",
   },
   contact: {
     title: "Nachricht senden",

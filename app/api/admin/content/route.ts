@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { getContent, normalizeFee, saveContent, type SiteContent } from "@/lib/content";
+import { normalizeFee, type SiteContent } from "@/lib/content";
+import { getContent, saveContent } from "@/lib/contentServer";
 import { str } from "@/lib/validate";
 
 export const runtime = "nodejs";

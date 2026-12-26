@@ -78,6 +78,12 @@ export const zh = {
     sendFail: "消息未发送。请重试。",
     loadFail: "无法加载对话。",
     loading: "正在加载预约台…",
+    attach: "添加图片",
+    removePhoto: "移除图片",
+    photo: "图片",
+    imageFail: "无法读取该图片，请换一张。",
+    imageTooBig: "图片太大，请换一张更小的。",
+    storageFull: "设备存储已满，请删除一些图片后重试。",
   },
   giveaways: {
     chip: "免费参与",
@@ -97,6 +103,7 @@ export const zh = {
     closedNow: "这场抽奖刚刚截止。",
     enterFail: "无法参与。请重试。",
     none: "公告板上暂无抽奖。下一个即将上线。",
+    gallery: "礼物图库",
   },
   contact: {
     title: "发送消息",

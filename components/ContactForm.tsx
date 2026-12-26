@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import type { Dict } from "@/lib/i18n";
+import { addContactMessage, isQuotaError } from "@/lib/deviceStore";
 
 type Fields = Record<string, string>;
 
-/** Dashboard contact box -> lands in the admin inbox. */
+/** Dashboard contact box -> lands in the admin inbox on this device. */
 export function ContactForm({ t }: { t: Dict }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -16,26 +17,21 @@ export function ContactForm({ t }: { t: Dict }) {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
     setFields({});
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, body }),
-      });
-      const json = await res.json();
+      const res = addContactMessage({ name, email, subject, body });
       if (!res.ok) {
-        setFields(json.fields ?? {});
-        setError(json.error === "validation" ? t.common.checkFields : t.contact.fail);
+        setFields(res.fields);
+        setError(t.common.checkFields);
         return;
       }
       setSent(true);
-    } catch {
-      setError(t.common.network);
+    } catch (err) {
+      setError(isQuotaError(err) ? t.chat.storageFull : t.common.network);
     } finally {
       setBusy(false);
     }

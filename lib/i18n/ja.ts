@@ -78,6 +78,12 @@ export const ja = {
     sendFail: "メッセージを送信できませんでした。もう一度お試しください。",
     loadFail: "チャットを読み込めませんでした。",
     loading: "デスクを読み込み中…",
+    attach: "写真を追加",
+    removePhoto: "写真を削除",
+    photo: "写真",
+    imageFail: "画像を読み込めませんでした。別の写真をお試しください。",
+    imageTooBig: "写真が大きすぎます。小さい写真をお試しください。",
+    storageFull: "デバイスの保存容量がいっぱいです。写真をいくつか削除して再試行してください。",
   },
   giveaways: {
     chip: "応募無料",
@@ -97,6 +103,7 @@ export const ja = {
     closedNow: "この抽選は締め切られました。",
     enterFail: "応募できませんでした。もう一度お試しください。",
     none: "抽選はありません。次回は近日公開。",
+    gallery: "ギフトギャラリー",
   },
   contact: {
     title: "メッセージを送る",

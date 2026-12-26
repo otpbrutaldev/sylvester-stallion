@@ -78,6 +78,12 @@ export const it = {
     sendFail: "Il messaggio non è stato inviato. Riprova.",
     loadFail: "Impossibile caricare la chat.",
     loading: "Caricamento della scrivania…",
+    attach: "Aggiungi una foto",
+    removePhoto: "Rimuovi foto",
+    photo: "Foto",
+    imageFail: "Impossibile leggere l'immagine. Prova con un'altra foto.",
+    imageTooBig: "La foto è troppo grande. Provane una più piccola.",
+    storageFull: "La memoria del dispositivo è piena. Elimina alcune foto e riprova.",
   },
   giveaways: {
     chip: "Partecipazione gratuita",
@@ -97,6 +103,7 @@ export const it = {
     closedNow: "Questa estrazione si è appena chiusa.",
     enterFail: "Impossibile partecipare. Riprova.",
     none: "Nessuna estrazione in bacheca. La prossima arriva presto.",
+    gallery: "Galleria dei regali",
   },
   contact: {
     title: "Invia un messaggio",

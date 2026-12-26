@@ -1,6 +1,4 @@
-import { AdminApp } from "@/components/admin/AdminApp";
-import { AdminLogin } from "@/components/admin/AdminLogin";
-import { isAdmin } from "@/lib/auth";
+import { AdminGate } from "@/components/admin/AdminGate";
 
 export const metadata = {
   title: "Desk",
@@ -8,13 +6,13 @@ export const metadata = {
 };
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
-  const authed = await isAdmin();
+export default function AdminPage() {
   // The admin desk is English-only and always reads left-to-right, even when
-  // the public site is in an RTL locale such as Arabic.
+  // the public site is in an RTL locale such as Arabic. The session lives on
+  // the device and stays unlocked until Sign out is clicked.
   return (
     <div dir="ltr" lang="en" className="text-left">
-      {authed ? <AdminApp /> : <AdminLogin />}
+      <AdminGate />
     </div>
   );
 }

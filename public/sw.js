@@ -1,5 +1,5 @@
 /* Sylvester Stallion service worker — app-shell cache + offline fallback. */
-const CACHE = "ss-v2";
+const CACHE = "ss-v3";
 const OFFLINE = "/offline";
 const PRECACHE = [
   "/offline",

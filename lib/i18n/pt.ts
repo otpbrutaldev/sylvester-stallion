@@ -78,6 +78,12 @@ export const pt = {
     sendFail: "A mensagem não foi enviada. Tente novamente.",
     loadFail: "Não foi possível carregar o chat.",
     loading: "Carregando o balcão…",
+    attach: "Adicionar uma foto",
+    removePhoto: "Remover foto",
+    photo: "Foto",
+    imageFail: "Não foi possível ler essa imagem. Tente outra foto.",
+    imageTooBig: "Essa foto é muito grande. Tente uma menor.",
+    storageFull: "O armazenamento do dispositivo está cheio. Apague algumas fotos e tente novamente.",
   },
   giveaways: {
     chip: "Participação grátis",
@@ -97,6 +103,7 @@ export const pt = {
     closedNow: "Este sorteio acabou de fechar.",
     enterFail: "Não foi possível participar. Tente novamente.",
     none: "Nenhum sorteio no quadro. O próximo chega em breve.",
+    gallery: "Galeria de presentes",
   },
   contact: {
     title: "Enviar uma mensagem",

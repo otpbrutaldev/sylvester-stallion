@@ -43,6 +43,14 @@ export function safeEqual(a: string, b: string): boolean {
   return out === 0;
 }
 
+/** Accept only size-capped base64 data URLs of common image types. */
+export function imageDataUrl(v: unknown, maxChars = 2_000_000): string | null {
+  if (typeof v !== "string") return null;
+  if (v.length > maxChars) return null;
+  if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(v)) return null;
+  return v;
+}
+
 export function requireAdmin(req: Request): boolean {
   const key = process.env.ADMIN_KEY;
   if (!key) return false;

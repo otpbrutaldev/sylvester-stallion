@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { setAdminSession } from "@/lib/deviceStore";
 
 export function AdminLogin() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -20,12 +19,13 @@ export function AdminLogin() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const json = await res.json();
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
         setError(json.error === "bad_credentials" ? "Wrong username or password." : "Could not sign in.");
         return;
       }
-      router.refresh();
+      // Remember the session on this device. It does not expire on its own.
+      setAdminSession(username.trim().toLowerCase());
     } catch {
       setError("Network error. Try again.");
     } finally {
@@ -39,7 +39,7 @@ export function AdminLogin() {
         <div>
           <div className="chip">The desk</div>
           <h1 className="h2 mt-4">Admin sign-in</h1>
-          <p className="muted mt-1">Staff only.</p>
+          <p className="muted mt-1">Staff only. Stays signed in on this device until you sign out.</p>
         </div>
         <div>
           <label className="label" htmlFor="au">Username</label>

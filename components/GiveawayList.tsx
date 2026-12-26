@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { Dict, Locale } from "@/lib/i18n";
 import { intlLocale } from "@/lib/i18n/meta";
+import { enterGiveaway, markEntered, useEntered } from "@/lib/deviceStore";
 
 export interface PublicGiveaway {
   id: string;
@@ -30,8 +31,7 @@ function when(iso: string, locale: Locale) {
 }
 
 export function GiveawayList({ items, t, locale }: { items: PublicGiveaway[]; t: Dict; locale: Locale }) {
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [entered, setEntered] = useState<Record<string, boolean>>({});
+  const entered = useEntered();
 
   if (items.length === 0) {
     return <div className="card muted">{t.giveaways.none}</div>;
@@ -43,14 +43,9 @@ export function GiveawayList({ items, t, locale }: { items: PublicGiveaway[]; t:
         <GiveawayCard
           key={g.id}
           g={g}
-          count={counts[g.id] ?? g.entries}
           entered={Boolean(entered[g.id])}
           t={t}
           locale={locale}
-          onEntered={(n) => {
-            setCounts((c) => ({ ...c, [g.id]: n }));
-            setEntered((c) => ({ ...c, [g.id]: true }));
-          }}
         />
       ))}
     </div>
@@ -59,18 +54,14 @@ export function GiveawayList({ items, t, locale }: { items: PublicGiveaway[]; t:
 
 function GiveawayCard({
   g,
-  count,
   entered,
   t,
   locale,
-  onEntered,
 }: {
   g: PublicGiveaway;
-  count: number;
   entered: boolean;
   t: Dict;
   locale: Locale;
-  onEntered: (n: number) => void;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -78,32 +69,29 @@ function GiveawayCard({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
     setFields({});
     try {
-      const res = await fetch(`/api/giveaways/${g.id}/enter`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email }),
-      });
-      const json = await res.json();
+      const res = enterGiveaway(g.id, { name, email });
       if (!res.ok) {
-        setFields(json.fields ?? {});
-        setError(
-          json.error === "duplicate"
-            ? t.giveaways.duplicate
-            : json.error === "closed"
-              ? t.giveaways.closedNow
-              : t.giveaways.enterFail,
-        );
+        if (res.error === "validation") {
+          setFields(res.fields);
+          setError(t.common.checkFields);
+        } else if (res.error === "duplicate") {
+          setError(t.giveaways.duplicate);
+        } else if (res.error === "closed") {
+          setError(t.giveaways.closedNow);
+        } else {
+          setError(t.giveaways.enterFail);
+        }
         return;
       }
-      onEntered(json.entries);
+      markEntered(g.id);
     } catch {
-      setError(t.common.network);
+      setError(t.giveaways.enterFail);
     } finally {
       setBusy(false);
     }
@@ -128,7 +116,7 @@ function GiveawayCard({
             <p className="muted mt-1">{g.prize}</p>
           </div>
           <span className={`chip ${g.closed ? "!text-white/40" : "!text-gold-300"}`}>
-            {g.closed ? t.common.closed : `${count} ${t.common.entries}`}
+            {g.closed ? t.common.closed : `${g.entries} ${t.common.entries}`}
           </span>
         </div>
 

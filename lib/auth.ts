@@ -27,7 +27,9 @@ const ITERATIONS = 210_000;
 const SECRET = process.env.SESSION_SECRET || ADMIN_PASS || ADMIN_HASH;
 
 const COOKIE = "ss_admin";
-const TTL_MS = 1000 * 60 * 60 * 12;
+// Long-lived: the admin desk stays unlocked until Sign out is clicked. The UI
+// also remembers the session in the device store, independent of this cookie.
+const TTL_MS = 1000 * 60 * 60 * 24 * 400;
 
 function digest(password: string, salt: string): Buffer {
   return pbkdf2Sync(password, salt, ITERATIONS, 32, "sha256");

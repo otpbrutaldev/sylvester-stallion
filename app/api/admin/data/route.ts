@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { chat, contact, giveaways, storeBackend } from "@/lib/store";
-import { getContent } from "@/lib/content";
+import { getContent } from "@/lib/contentServer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

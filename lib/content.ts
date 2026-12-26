@@ -1,5 +1,3 @@
-import { contentStore } from "./store";
-
 export interface GiftItem {
   id: string;
   title: string;
@@ -29,7 +27,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     line1: "Enter the drop.",
     line2: "Win the box.",
     line3: "Straight from the desk.",
-    sub: "Giveaways, signed gifts, and a private line to the desk. Every drop is free to enter — no purchase, no middlemen.",
+    sub: "Giveaways, signed gifts, and a private line to the desk. Every drop is free to enter - no purchase, no middlemen.",
   },
   announcement: "",
   email: "desk@sylvesterstallion.com",
@@ -52,33 +50,57 @@ export function normalizeFee(value: unknown, fallback: number): number {
   return Math.max(0, Math.min(1_000_000, Math.round(n)));
 }
 
-/** Read the live site content, falling back to defaults on a cold store. */
-export async function getContent(): Promise<SiteContent> {
-  const stored = await contentStore.get<Partial<SiteContent> | null>(null);
-  if (!stored) return DEFAULT_CONTENT;
-  // Merge so a content record written before a field existed still renders.
-  return {
-    brand: stored.brand ?? DEFAULT_CONTENT.brand,
-    hero: { ...DEFAULT_CONTENT.hero, ...stored.hero },
-    announcement: stored.announcement ?? DEFAULT_CONTENT.announcement,
-    email: stored.email ?? DEFAULT_CONTENT.email,
-    socials: { ...DEFAULT_CONTENT.socials, ...stored.socials },
-    replyWindow: stored.replyWindow ?? DEFAULT_CONTENT.replyWindow,
-    // Migrate the old placeholder path to the real banner photo.
-    bannerUrl: !stored.bannerUrl || stored.bannerUrl === "/banner.svg" ? DEFAULT_CONTENT.bannerUrl : stored.bannerUrl,
-    activationFee: normalizeFee(stored.activationFee, DEFAULT_CONTENT.activationFee),
-    gifts: Array.isArray(stored.gifts) ? stored.gifts : [],
-    updatedAt: stored.updatedAt ?? DEFAULT_CONTENT.updatedAt,
-  };
+function text(value: unknown, fallback: string): string {
+  return typeof value === "string" ? value : fallback;
 }
 
-export async function saveContent(next: SiteContent): Promise<SiteContent> {
-  const clean: SiteContent = {
-    ...next,
-    updatedAt: new Date().toISOString(),
-    activationFee: normalizeFee(next.activationFee, DEFAULT_CONTENT.activationFee),
-    gifts: Array.isArray(next.gifts) ? next.gifts : [],
+function cleanGifts(value: unknown): GiftItem[] {
+  if (!Array.isArray(value)) return [];
+  const out: GiftItem[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") continue;
+    const g = raw as Partial<GiftItem>;
+    if (typeof g.id !== "string" || typeof g.image !== "string" || !g.image) continue;
+    out.push({
+      id: g.id,
+      title: typeof g.title === "string" ? g.title : "Gift",
+      image: g.image,
+      createdAt: typeof g.createdAt === "string" ? g.createdAt : new Date(0).toISOString(),
+    });
+  }
+  return out;
+}
+
+/**
+ * Merge a stored (or partially filled) content record with the defaults so a
+ * record written before a field existed still renders. Pure and client-safe.
+ */
+export function normalizeContent(value: unknown): SiteContent {
+  const v = (value && typeof value === "object" ? value : {}) as Partial<SiteContent>;
+  const hero = (v.hero && typeof v.hero === "object" ? v.hero : {}) as Partial<SiteContent["hero"]>;
+  const socials = (v.socials && typeof v.socials === "object" ? v.socials : {}) as Partial<SiteContent["socials"]>;
+  const brand = text(v.brand, DEFAULT_CONTENT.brand);
+  return {
+    brand: brand.trim() ? brand : DEFAULT_CONTENT.brand,
+    hero: {
+      line1: text(hero.line1, DEFAULT_CONTENT.hero.line1),
+      line2: text(hero.line2, DEFAULT_CONTENT.hero.line2),
+      line3: text(hero.line3, DEFAULT_CONTENT.hero.line3),
+      sub: text(hero.sub, DEFAULT_CONTENT.hero.sub),
+    },
+    announcement: text(v.announcement, DEFAULT_CONTENT.announcement),
+    email: text(v.email, DEFAULT_CONTENT.email),
+    socials: {
+      x: text(socials.x, DEFAULT_CONTENT.socials.x),
+      instagram: text(socials.instagram, DEFAULT_CONTENT.socials.instagram),
+      youtube: text(socials.youtube, DEFAULT_CONTENT.socials.youtube),
+    },
+    replyWindow: text(v.replyWindow, DEFAULT_CONTENT.replyWindow),
+    // Migrate the old placeholder path to the real banner photo.
+    bannerUrl:
+      !v.bannerUrl || v.bannerUrl === "/banner.svg" ? DEFAULT_CONTENT.bannerUrl : String(v.bannerUrl),
+    activationFee: normalizeFee(v.activationFee, DEFAULT_CONTENT.activationFee),
+    gifts: cleanGifts(v.gifts),
+    updatedAt: text(v.updatedAt, DEFAULT_CONTENT.updatedAt),
   };
-  await contentStore.set(clean);
-  return clean;
 }

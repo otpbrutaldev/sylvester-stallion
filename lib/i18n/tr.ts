@@ -78,6 +78,12 @@ export const tr = {
     sendFail: "Mesaj gönderilemedi. Tekrar dene.",
     loadFail: "Sohbet yüklenemedi.",
     loading: "Masa yükleniyor…",
+    attach: "Fotoğraf ekle",
+    removePhoto: "Fotoğrafı kaldır",
+    photo: "Fotoğraf",
+    imageFail: "Bu görsel okunamadı. Başka bir fotoğraf deneyin.",
+    imageTooBig: "Bu fotoğraf çok büyük. Daha küçüğünü deneyin.",
+    storageFull: "Cihaz depolaması dolu. Bazı fotoğrafları silip tekrar deneyin.",
   },
   giveaways: {
     chip: "Katılım ücretsiz",
@@ -97,6 +103,7 @@ export const tr = {
     closedNow: "Bu çekiliş az önce kapandı.",
     enterFail: "Katılınamadı. Tekrar dene.",
     none: "Tahtada çekiliş yok. Yenisi yakında.",
+    gallery: "Hediye galerisi",
   },
   contact: {
     title: "Mesaj gönder",

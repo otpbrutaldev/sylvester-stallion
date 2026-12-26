@@ -63,7 +63,7 @@ export default function RootLayout({
         </a>
         <Nav locale={locale} auto={auto} t={t} />
         <main id="main">{children}</main>
-        <FooterLive />
+        <FooterLive t={t} />
         <ChatFab label={t.nav.chat} />
         <PwaRegister />
       </body>

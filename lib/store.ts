@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import type {
   ChatMessage,
   ChatThread,
@@ -6,15 +9,17 @@ import type {
 } from "./types";
 
 /**
- * Storage adapter.
+ * Storage adapter (server side; optional HTTP API routes only).
  *
  * Two backends, one interface:
- *   - Upstash Redis REST  -> set KV_REST_API_URL + KV_REST_API_TOKEN
- *   - in-memory Map       -> fallback, used for previews and local dev
+ *   - Upstash Redis REST  -> set KV_REST_API_URL + KV_REST_API_TOKEN (optional)
+ *   - in-memory Map + disk file -> default, no API key required
  *
- * The in-memory store lives on the module instance, so it survives across
- * requests on a warm lambda but NOT across cold starts or redeploys. Fine for
- * a demo, not for real data. Point it at Upstash before launch.
+ * The public website keeps its data in the browser's device store
+ * (lib/deviceStore.ts). This server store backs the optional REST API and is
+ * durable without any keys: every write is mirrored to `.data/store.json`
+ * (falling back to the OS temp dir when the project folder is read-only, as on
+ * Vercel), and loaded back on boot, so messages are not lost on a restart.
  *
  * Read-modify-write on a list is not atomic against concurrent lambdas. For a
  * small giveaway site that is acceptable; if volume grows, move the mutation
@@ -26,10 +31,55 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const PREFIX = "ss:";
 const useKv = Boolean(KV_URL && KV_TOKEN);
 
+const STORE_FILE = process.env.SS_STORE_FILE || path.join(process.cwd(), ".data", "store.json");
+const FALLBACK_FILE = path.join(os.tmpdir(), "ss-memory-store.json");
+
 // Pin the fallback to globalThis so every route bundle in one Node process
 // (next dev compiles routes separately) shares the same in-memory data.
 const globalStore = globalThis as typeof globalThis & { __ssMemoryStore?: Map<string, string> };
 const memory = (globalStore.__ssMemoryStore ??= new Map<string, string>());
+
+function readStoreFile(file: string): Record<string, string> | null {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed as Record<string, string>;
+  } catch {
+    return null;
+  }
+}
+
+function persistMemory(): void {
+  try {
+    const payload = JSON.stringify(Object.fromEntries(memory.entries()));
+    for (const file of [STORE_FILE, FALLBACK_FILE]) {
+      try {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        const tmp = `${file}.tmp`;
+        fs.writeFileSync(tmp, payload, "utf8");
+        fs.renameSync(tmp, file);
+        return;
+      } catch {
+        // Read-only project dir (serverless) -> try the temp-dir fallback next.
+      }
+    }
+  } catch {
+    // Persistence is best-effort; the in-memory copy still answers requests.
+  }
+}
+
+if (!useKv && memory.size === 0) {
+  const loaded = readStoreFile(STORE_FILE) ?? readStoreFile(FALLBACK_FILE);
+  if (loaded) {
+    for (const [k, v] of Object.entries(memorySafe(loaded))) memory.set(k, v);
+  }
+}
+
+function memorySafe(obj: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(obj)) if (typeof v === "string") out[k] = v;
+  return out;
+}
 
 async function kvGet<T>(key: string): Promise<T | null> {
   if (!useKv) {
@@ -50,6 +100,7 @@ async function kvSet<T>(key: string, value: T): Promise<void> {
   const raw = JSON.stringify(value);
   if (!useKv) {
     memory.set(PREFIX + key, raw);
+    persistMemory();
     return;
   }
   const res = await fetch(`${KV_URL}/set/${encodeURIComponent(PREFIX + key)}`, {

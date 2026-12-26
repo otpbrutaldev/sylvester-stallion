@@ -78,6 +78,12 @@ export const en = {
     sendFail: "Message did not send. Try again.",
     loadFail: "Could not load the thread.",
     loading: "Loading the desk…",
+    attach: "Add a photo",
+    removePhoto: "Remove photo",
+    photo: "Photo",
+    imageFail: "Could not read that image. Try another photo.",
+    imageTooBig: "That photo is too large. Try a smaller one.",
+    storageFull: "Device storage is full. Delete some photos and try again.",
   },
   giveaways: {
     chip: "Free to enter",
@@ -97,6 +103,7 @@ export const en = {
     closedNow: "This draw just closed.",
     enterFail: "Could not enter. Try again.",
     none: "No draws on the board. The next one drops soon.",
+    gallery: "Gift gallery",
   },
   contact: {
     title: "Send a message",

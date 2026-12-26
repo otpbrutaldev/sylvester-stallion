@@ -78,6 +78,12 @@ export const pl = {
     sendFail: "Wiadomość nie została wysłana. Spróbuj ponownie.",
     loadFail: "Nie udało się wczytać wątku.",
     loading: "Ładowanie biura…",
+    attach: "Dodaj zdjęcie",
+    removePhoto: "Usuń zdjęcie",
+    photo: "Zdjęcie",
+    imageFail: "Nie udało się odczytać tego obrazu. Spróbuj innego zdjęcia.",
+    imageTooBig: "To zdjęcie jest za duże. Spróbuj mniejszego.",
+    storageFull: "Pamięć urządzenia jest pełna. Usuń kilka zdjęć i spróbuj ponownie.",
   },
   giveaways: {
     chip: "Udział bezpłatny",
@@ -97,6 +103,7 @@ export const pl = {
     closedNow: "To losowanie właśnie się zamknęło.",
     enterFail: "Nie udało się zgłosić. Spróbuj ponownie.",
     none: "Brak losowań na tablicy. Następne już wkrótce.",
+    gallery: "Galeria prezentów",
   },
   contact: {
     title: "Wyślij wiadomość",

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { chat, contact, giveaways, newId } from "@/lib/store";
-import { str } from "@/lib/validate";
+import { imageDataUrl, str } from "@/lib/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +32,8 @@ export async function POST(req: Request) {
   switch (kind) {
     case "thread_reply": {
       const text = str(b.body, 4000);
-      if (!text) return NextResponse.json({ error: "empty" }, { status: 422 });
+      const image = imageDataUrl(b.image);
+      if (!text && !image) return NextResponse.json({ error: "empty" }, { status: 422 });
       const thread = await chat.findThread(id);
       if (!thread) return NextResponse.json({ error: "not_found" }, { status: 404 });
       await chat.addMessage({
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
         threadId: id,
         from: "sylvester",
         body: text,
+        image,
         createdAt: new Date().toISOString(),
       });
       return NextResponse.json({ ok: true });

@@ -78,6 +78,12 @@ export const es = {
     sendFail: "El mensaje no se envió. Inténtalo de nuevo.",
     loadFail: "No se pudo cargar el hilo.",
     loading: "Cargando la mesa…",
+    attach: "Añadir una foto",
+    removePhoto: "Quitar foto",
+    photo: "Foto",
+    imageFail: "No se pudo leer esa imagen. Prueba con otra foto.",
+    imageTooBig: "Esa foto es demasiado grande. Prueba con una más pequeña.",
+    storageFull: "El almacenamiento del dispositivo está lleno. Borra algunas fotos e inténtalo de nuevo.",
   },
   giveaways: {
     chip: "Participación gratis",
@@ -97,6 +103,7 @@ export const es = {
     closedNow: "Este sorteo acaba de cerrar.",
     enterFail: "No se pudo participar. Inténtalo de nuevo.",
     none: "No hay sorteos. El próximo llega pronto.",
+    gallery: "Galería de regalos",
   },
   contact: {
     title: "Enviar un mensaje",

@@ -1,33 +1,42 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import type { SiteContent } from "@/lib/content";
-import type { AdminData } from "./types";
-import { fmt, mutate } from "./admin";
+import {
+  createGiveaway,
+  deleteGiveaway,
+  drawGiveaway,
+  isQuotaError,
+  saveContent,
+  useContent,
+  useGiveaways,
+} from "@/lib/deviceStore";
+import { compressImage, ImageError } from "@/lib/image";
+import { fmt } from "./admin";
 
-async function uploadImage(file: File): Promise<{ url?: string; error?: string }> {
-  const form = new FormData();
-  form.append("file", file);
-  const res = await fetch("/api/admin/upload", { method: "POST", body: form });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = (json as { error?: string }).error;
-    return {
-      error:
-        err === "too_large"
-          ? "Image is over 1.6 MB. Compress it and try again."
-          : err === "bad_type"
-            ? "PNG, JPEG, WebP or GIF only."
-            : "Upload failed.",
-    };
+/** Compress a picked image in the browser so it fits comfortably in device storage. */
+async function prepareImage(file: File): Promise<{ url?: string; error?: string }> {
+  try {
+    const url = await compressImage(file, { maxDim: 1200, quality: 0.82, maxChars: 760_000 });
+    return { url };
+  } catch (err) {
+    if (err instanceof ImageError) {
+      return {
+        error:
+          err.code === "too_large"
+            ? "That image is too large. Try a smaller one."
+            : err.code === "bad_type"
+              ? "PNG, JPEG, WebP or GIF only."
+              : "Could not read that image. Try another file.",
+      };
+    }
+    return { error: "Upload failed." };
   }
-  return { url: (json as { url: string }).url };
 }
 
 /* --------------------------------- gifts ----------------------------------- */
 
-export function GiftsPanel({ data, onChanged }: { data: AdminData; onChanged: () => void }) {
-  const content = data.content;
+export function GiftsPanel() {
+  const content = useContent();
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -46,7 +55,7 @@ export function GiftsPanel({ data, onChanged }: { data: AdminData; onChanged: ()
     }
     setBusy(true);
     setError("");
-    const up = await uploadImage(file);
+    const up = await prepareImage(file);
     if (!up.url) {
       setError(up.error ?? "Upload failed.");
       setBusy(false);
@@ -58,37 +67,38 @@ export function GiftsPanel({ data, onChanged }: { data: AdminData; onChanged: ()
       image: up.url,
       createdAt: new Date().toISOString(),
     };
-    const res = await fetch("/api/admin/content", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...content, gifts: [gift, ...content.gifts] }),
-    });
-    setBusy(false);
-    if (!res.ok) {
-      setError("Saved the upload but the catalog write failed.");
+    try {
+      saveContent({ ...content, gifts: [gift, ...content.gifts] });
+    } catch (err) {
+      setError(
+        isQuotaError(err)
+          ? "Device storage is full. Remove some gift images first."
+          : "Could not save the gift on this device.",
+      );
+      setBusy(false);
       return;
     }
+    setBusy(false);
     setTitle("");
     if (fileRef.current) fileRef.current.value = "";
-    onChanged();
   }
 
-  async function removeGift(id: string) {
-    const res = await fetch("/api/admin/content", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...content, gifts: content.gifts.filter((g) => g.id !== id) }),
-    });
-    if (res.ok) onChanged();
+  function removeGift(id: string) {
+    setError("");
+    try {
+      saveContent({ ...content, gifts: content.gifts.filter((g) => g.id !== id) });
+    } catch {
+      setError("Could not remove the gift on this device.");
+    }
   }
 
   return (
     <div className="space-y-6">
       <form onSubmit={addGift} className="card space-y-4">
         <div>
-          <h3 className="font-display text-lg font-bold text-white">Upload a gift</h3>
+          <h3 className="font-display text-lg font-bold text-white">Upload a gift image</h3>
           <p className="muted mt-1">
-            Shown in the gift gallery and selectable when you create a giveaway. PNG/JPEG/WebP/GIF, max 1.6 MB.
+            Saved on this device and shown in the gift gallery on the Giveaways page. Pick one when you create a giveaway too. PNG/JPEG/WebP/GIF — compressed in your browser.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -103,7 +113,7 @@ export function GiftsPanel({ data, onChanged }: { data: AdminData; onChanged: ()
         </div>
         {error && <p className="text-sm text-ember-500">{error}</p>}
         <button type="submit" className="btn-gold" disabled={busy}>
-          {busy ? "Uploading…" : "Add to gift gallery"}
+          {busy ? "Saving…" : "Add to gift gallery"}
         </button>
       </form>
 
@@ -122,7 +132,7 @@ export function GiftsPanel({ data, onChanged }: { data: AdminData; onChanged: ()
                     <div className="truncate text-sm font-semibold text-white">{g.title}</div>
                     <div className="text-[11px] text-white/35">{fmt(g.createdAt)}</div>
                   </div>
-                  <button type="button" className="chip !text-ember-500" onClick={() => void removeGift(g.id)}>
+                  <button type="button" className="chip !text-ember-500" onClick={() => removeGift(g.id)}>
                     Remove
                   </button>
                 </div>
@@ -137,8 +147,9 @@ export function GiftsPanel({ data, onChanged }: { data: AdminData; onChanged: ()
 
 /* -------------------------------- giveaways -------------------------------- */
 
-export function GiveawaysAdmin({ data, onChanged }: { data: AdminData; onChanged: () => void }) {
-  const content = data.content;
+export function GiveawaysAdmin() {
+  const content = useContent();
+  const allGiveaways = useGiveaways();
   const [title, setTitle] = useState("");
   const [prize, setPrize] = useState("");
   const [closes, setCloses] = useState(
@@ -149,12 +160,14 @@ export function GiveawaysAdmin({ data, onChanged }: { data: AdminData; onChanged
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const draws = [...allGiveaways].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
   async function pickFile() {
     const file = fileRef.current?.files?.[0];
     if (!file) return;
     setBusy(true);
     setError("");
-    const up = await uploadImage(file);
+    const up = await prepareImage(file);
     setBusy(false);
     if (!up.url) {
       setError(up.error ?? "Upload failed.");
@@ -163,36 +176,34 @@ export function GiveawaysAdmin({ data, onChanged }: { data: AdminData; onChanged
     setImage(up.url);
   }
 
-  async function create(e: FormEvent) {
+  function create(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
-    const res = await fetch("/api/admin/mutate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        kind: "giveaway_create",
+    try {
+      const res = createGiveaway({
         title,
         prize,
         closesAt: new Date(closes).toISOString(),
         image,
-      }),
-    });
-    const json = await res.json().catch(() => ({}));
-    setBusy(false);
-    if (!res.ok) {
+      });
+      if (!res.ok) {
+        setError(Object.values(res.fields)[0] ?? "Could not create the draw.");
+        return;
+      }
+      setTitle("");
+      setPrize("");
+      setImage(null);
+      if (fileRef.current) fileRef.current.value = "";
+    } catch (err) {
       setError(
-        (json as { fields?: Record<string, string> }).fields
-          ? Object.values((json as { fields: Record<string, string> }).fields)[0]
+        isQuotaError(err)
+          ? "Device storage is full. Remove some images and try again."
           : "Could not create the draw.",
       );
-      return;
+    } finally {
+      setBusy(false);
     }
-    setTitle("");
-    setPrize("");
-    setImage(null);
-    if (fileRef.current) fileRef.current.value = "";
-    onChanged();
   }
 
   return (
@@ -200,7 +211,7 @@ export function GiveawaysAdmin({ data, onChanged }: { data: AdminData; onChanged
       <form onSubmit={create} className="card space-y-4">
         <div>
           <h3 className="font-display text-lg font-bold text-white">New giveaway</h3>
-          <p className="muted mt-1">Image is optional. Pick one from the gift gallery or upload fresh.</p>
+          <p className="muted mt-1">Image is optional. Upload a gift image or pick one from the gallery. Everything is saved on this device.</p>
         </div>
         <div>
           <label className="label" htmlFor="ga-title">Title</label>
@@ -236,7 +247,7 @@ export function GiveawaysAdmin({ data, onChanged }: { data: AdminData; onChanged
         )}
 
         <div>
-          <label className="label" htmlFor="ga-file">Upload image</label>
+          <label className="label" htmlFor="ga-file">Upload gift image</label>
           <input id="ga-file" ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="input !py-2.5" onChange={() => void pickFile()} disabled={busy} />
         </div>
 
@@ -257,9 +268,9 @@ export function GiveawaysAdmin({ data, onChanged }: { data: AdminData; onChanged
       </form>
 
       <div className="space-y-3">
-        <div className="label">All draws ({data.giveaways.length})</div>
-        {data.giveaways.length === 0 && <div className="card muted">No draws yet.</div>}
-        {data.giveaways.map((g) => {
+        <div className="label">All draws ({draws.length})</div>
+        {draws.length === 0 && <div className="card muted">No draws yet.</div>}
+        {draws.map((g) => {
           const closed = Boolean(g.winner) || new Date(g.closesAt).getTime() < Date.now();
           return (
             <div key={g.id} className="card !p-4">
@@ -288,9 +299,13 @@ export function GiveawaysAdmin({ data, onChanged }: { data: AdminData; onChanged
                         type="button"
                         className="btn-ghost !px-3 !py-1.5 !text-xs"
                         disabled={busy}
-                        onClick={async () => {
-                          const res = await mutate({ kind: "giveaway_draw", id: g.id });
-                          if (res.ok) onChanged();
+                        onClick={() => {
+                          try {
+                            const res = drawGiveaway(g.id);
+                            if (!res.ok) setError("Could not draw a winner.");
+                          } catch {
+                            setError("Could not draw a winner.");
+                          }
                         }}
                       >
                         Draw winner
@@ -300,9 +315,12 @@ export function GiveawaysAdmin({ data, onChanged }: { data: AdminData; onChanged
                       type="button"
                       className="btn-ghost !px-3 !py-1.5 !text-xs !text-ember-500"
                       disabled={busy}
-                      onClick={async () => {
-                        const res = await mutate({ kind: "giveaway_delete", id: g.id });
-                        if (res.ok) onChanged();
+                      onClick={() => {
+                        try {
+                          deleteGiveaway(g.id);
+                        } catch {
+                          setError("Could not delete the draw.");
+                        }
                       }}
                     >
                       Delete

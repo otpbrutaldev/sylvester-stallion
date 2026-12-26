@@ -49,7 +49,10 @@ export function Footer({
       <div className="border-t border-white/5 py-5">
         <div className="wrap flex flex-col gap-2 text-[11px] text-white/25 sm:flex-row sm:items-center sm:justify-between">
           <span>{t.footer.times} {timezone}.</span>
-          <span>{t.footer.built}</span>
+          <span className="flex items-center gap-4">
+            <span>{t.footer.built}</span>
+            <Link href="/admin" className="hover:text-gold-300">{t.footer.admin}</Link>
+          </span>
         </div>
       </div>
     </footer>

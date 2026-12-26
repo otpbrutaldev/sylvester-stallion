@@ -119,6 +119,7 @@ export const it = {
     giveaways: "Estrazioni",
     times: "Orari mostrati in",
     built: "Costruito per la panchina.",
+    admin: "Admin",
   },
   offline: {
     title: "Nessuna connessione ora.",
@@ -128,6 +129,7 @@ export const it = {
     title: "Quella porta non è sulla piantina.",
     body: "La pagina è stata spostata o non è mai esistita.",
     back: "Torna alla dashboard",
+    admin: "Accesso admin",
   },
   error: {
     title: "Qualcosa è uscito dai binari.",

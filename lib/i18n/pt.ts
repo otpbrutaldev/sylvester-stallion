@@ -119,6 +119,7 @@ export const pt = {
     giveaways: "Sorteios",
     times: "Horários em",
     built: "Feito para o banco.",
+    admin: "Admin",
   },
   offline: {
     title: "Sem sinal agora.",
@@ -128,6 +129,7 @@ export const pt = {
     title: "Essa porta não está na planta.",
     body: "A página mudou de lugar ou nunca existiu.",
     back: "Voltar ao início",
+    admin: "Login de administração",
   },
   error: {
     title: "Algo saiu dos trilhos.",

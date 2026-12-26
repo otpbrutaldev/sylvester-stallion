@@ -119,6 +119,7 @@ export const nl = {
     giveaways: "Weggeefacties",
     times: "Tijden weergegeven in",
     built: "Gebouwd voor de bank.",
+    admin: "Admin",
   },
   offline: {
     title: "Nu geen verbinding.",
@@ -128,6 +129,7 @@ export const nl = {
     title: "Die deur staat niet op de plattegrond.",
     body: "De pagina is verplaatst of heeft nooit bestaan.",
     back: "Terug naar het dashboard",
+    admin: "Admin-login",
   },
   error: {
     title: "Er is iets van de rails gelopen.",

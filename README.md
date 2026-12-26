@@ -68,6 +68,10 @@ from 0 to 1,000,000.
 
 ## Admin desk (`/admin`)
 
+The desk lives at **`/admin`**, linked from the footer on every page and from
+the 404 page. Common guesses — `/login`, `/signin`, `/desk`, `/dashboard`,
+`/admin/login`, `/admin-login`, `/administrator` — redirect to `/admin`.
+
 Built-in credential ships in `lib/auth.ts` as a PBKDF2-SHA256 digest only — the
 password is not in the repo. Override with `ADMIN_USER` / `ADMIN_PASSWORD` env.
 Sessions are random 32-byte tokens in the store, 12h TTL, httpOnly cookie.

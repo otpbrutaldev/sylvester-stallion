@@ -119,6 +119,7 @@ export const de = {
     giveaways: "Gewinnspiele",
     times: "Zeiten angezeigt in",
     built: "Gebaut für die Bank.",
+    admin: "Admin",
   },
   offline: {
     title: "Gerade keine Verbindung.",
@@ -128,6 +129,7 @@ export const de = {
     title: "Diese Tür steht nicht im Grundriss.",
     body: "Die Seite wurde verschoben oder hat nie existiert.",
     back: "Zurück zur Übersicht",
+    admin: "Admin-Anmeldung",
   },
   error: {
     title: "Etwas ist aus der Spur gelaufen.",

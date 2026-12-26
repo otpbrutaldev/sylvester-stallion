@@ -1,5 +1,5 @@
 /* Sylvester Stallion service worker — app-shell cache + offline fallback. */
-const CACHE = "ss-v1";
+const CACHE = "ss-v2";
 const OFFLINE = "/offline";
 const PRECACHE = [
   "/offline",
@@ -40,10 +40,13 @@ self.addEventListener("fetch", (event) => {
 
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          // Only cache good pages so a 404 can never stick to a route.
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() =>

@@ -13,7 +13,15 @@ export default function NotFound() {
         <div className="font-display text-7xl font-bold text-gold-500/30">404</div>
         <h1 className="h2 mt-4">{t.notFound.title}</h1>
         <p className="muted mt-2">{t.notFound.body}</p>
-        <Link href="/" className="btn-gold mt-6 inline-flex">{t.notFound.back}</Link>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/" className="btn-gold">{t.notFound.back}</Link>
+          <Link href="/admin" className="btn-ghost">{t.notFound.admin}</Link>
+        </div>
+        <p className="mt-5 text-xs text-white/35">
+          <Link href="/giveaways" className="hover:text-gold-300">{t.nav.giveaways}</Link>
+          <span className="mx-2">·</span>
+          <Link href="/chat" className="hover:text-gold-300">{t.nav.chat}</Link>
+        </p>
       </div>
     </div>
   );

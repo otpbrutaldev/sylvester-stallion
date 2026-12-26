@@ -119,6 +119,7 @@ export const tr = {
     giveaways: "Çekilişler",
     times: "Saatler şu dilimde",
     built: "Yedek kulübesi için yapıldı.",
+    admin: "Yönetim",
   },
   offline: {
     title: "Şu an bağlantı yok.",
@@ -128,6 +129,7 @@ export const tr = {
     title: "O kapı plan üzerinde yok.",
     body: "Sayfa taşındı ya da hiç var olmadı.",
     back: "Panele dön",
+    admin: "Yönetici girişi",
   },
   error: {
     title: "Bir şey raydan çıktı.",

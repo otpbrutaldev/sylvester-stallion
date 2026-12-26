@@ -119,6 +119,7 @@ export const fr = {
     giveaways: "Concours",
     times: "Horaires affichés en",
     built: "Conçu pour le banc.",
+    admin: "Admin",
   },
   offline: {
     title: "Pas de réseau pour l'instant.",
@@ -128,6 +129,7 @@ export const fr = {
     title: "Cette porte n'est pas sur le plan.",
     body: "La page a été déplacée ou n'a jamais existé.",
     back: "Retour au tableau de bord",
+    admin: "Connexion admin",
   },
   error: {
     title: "Quelque chose a déraillé.",

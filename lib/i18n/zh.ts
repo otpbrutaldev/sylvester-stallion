@@ -119,6 +119,7 @@ export const zh = {
     giveaways: "抽奖",
     times: "显示时区",
     built: "为替补席而生。",
+    admin: "管理",
   },
   offline: {
     title: "当前离线。",
@@ -128,6 +129,7 @@ export const zh = {
     title: "平面图上没有这扇门。",
     body: "页面已移动或从未存在。",
     back: "返回首页",
+    admin: "管理员登录",
   },
   error: {
     title: "有什么脱轨了。",

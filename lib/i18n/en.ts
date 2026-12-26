@@ -119,6 +119,7 @@ export const en = {
     giveaways: "Giveaways",
     times: "Times shown in",
     built: "Built for the drop.",
+    admin: "Admin",
   },
   offline: {
     title: "No line right now.",
@@ -128,6 +129,7 @@ export const en = {
     title: "That door isn't on the floor plan.",
     body: "The page moved or never existed.",
     back: "Back to the dashboard",
+    admin: "Admin login",
   },
   error: {
     title: "Something came off the rail.",

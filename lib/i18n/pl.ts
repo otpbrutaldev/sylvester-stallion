@@ -119,6 +119,7 @@ export const pl = {
     giveaways: "Konkursy",
     times: "Godziny podane w",
     built: "Zbudowane dla ławki.",
+    admin: "Admin",
   },
   offline: {
     title: "Brak połączenia.",
@@ -128,6 +129,7 @@ export const pl = {
     title: "Te drzwi nie ma na planie.",
     body: "Strona została przeniesiona albo nigdy nie istniała.",
     back: "Wróć do panelu",
+    admin: "Logowanie administratora",
   },
   error: {
     title: "Coś wypadło z torów.",

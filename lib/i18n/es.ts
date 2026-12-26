@@ -119,6 +119,7 @@ export const es = {
     giveaways: "Sorteos",
     times: "Horarios en",
     built: "Hecho para el banco de trabajo.",
+    admin: "Admin",
   },
   offline: {
     title: "Sin conexión ahora.",
@@ -128,6 +129,7 @@ export const es = {
     title: "Esa puerta no está en el plano.",
     body: "La página se movió o nunca existió.",
     back: "Volver al inicio",
+    admin: "Acceso de administración",
   },
   error: {
     title: "Algo se salió del carril.",

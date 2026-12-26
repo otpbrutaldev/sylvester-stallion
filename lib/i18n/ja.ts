@@ -119,6 +119,7 @@ export const ja = {
     giveaways: "プレゼント企画",
     times: "表示タイムゾーン",
     built: "ベンチのために。",
+    admin: "管理",
   },
   offline: {
     title: "現在オフラインです。",
@@ -128,6 +129,7 @@ export const ja = {
     title: "そのドアは間取り図にありません。",
     body: "ページは移動したか、存在しませんでした。",
     back: "ダッシュボードに戻る",
+    admin: "管理者ログイン",
   },
   error: {
     title: "何かがレールから外れました。",

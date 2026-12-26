@@ -7,7 +7,6 @@ import type { Dict } from "@/lib/i18n";
 export interface TierOption {
   id: string;
   label: string;
-  price: number;
   blurb: string;
   perks: string[];
 }
@@ -18,11 +17,13 @@ export function BookingForm({
   tiers,
   slots,
   initialTier,
+  activationFee,
   t,
 }: {
   tiers: TierOption[];
   slots: string[];
   initialTier: string;
+  activationFee: number;
   t: Dict;
 }) {
   const [tier, setTier] = useState(initialTier);
@@ -108,10 +109,13 @@ export function BookingForm({
               ].join(" ")}
             >
               <div className="font-semibold text-white">{x.label}</div>
-              <div className="mt-0.5 text-xs text-gold-300">{money(x.price)}</div>
             </button>
           ))}
         </div>
+        <p className="mt-2 text-xs text-white/45">
+          {t.common.activationFee}:{" "}
+          <span className="font-semibold text-gold-300">{money(activationFee)}</span>
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -185,7 +189,9 @@ export function BookingForm({
       {error && <p className="rounded-lg border border-ember-500/40 bg-ember-500/10 px-4 py-3 text-sm text-ember-500">{error}</p>}
 
       <button type="submit" className="btn-gold w-full" disabled={busy}>
-        {busy ? t.common.sending : `${t.booking.request} ${active?.label ?? ""}${active ? ` — ${money(active.price)}` : ""}`}
+        {busy
+          ? t.common.sending
+          : `${t.booking.request} ${active?.label ?? ""}${active ? ` — ${t.common.activationFee} ${money(activationFee)}` : ""}`}
       </button>
       <p className="text-center text-[11px] text-white/30">{t.booking.note}</p>
     </form>

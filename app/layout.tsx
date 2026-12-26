@@ -5,8 +5,8 @@ import { Nav } from "@/components/Nav";
 import { FooterLive } from "@/components/FooterLive";
 import { PwaRegister } from "@/components/PwaRegister";
 import { SITE } from "@/lib/site";
-import { dict } from "@/lib/i18n";
-import { getLocale } from "@/lib/locale";
+import { dict, dirFor } from "@/lib/i18n";
+import { getLocaleState } from "@/lib/locale";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sylvesterstallion.com"),
@@ -48,19 +48,19 @@ export const viewport: Viewport = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
-  const locale = getLocale();
+  const { locale, auto } = getLocaleState();
   const t = dict(locale);
 
   return (
-    <html lang={locale}>
+    <html lang={locale} dir={dirFor(locale)}>
       <body className="min-h-screen antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-gold-500 focus:px-4 focus:py-2 focus:text-ink-950"
+          className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-gold-500 focus:px-4 focus:py-2 focus:text-ink-950"
         >
           {t.nav.skip}
         </a>
-        <Nav locale={locale} t={t} />
+        <Nav locale={locale} auto={auto} t={t} />
         <main id="main">{children}</main>
         <FooterLive />
         <PwaRegister />

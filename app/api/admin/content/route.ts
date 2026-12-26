@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { getContent, saveContent, type SiteContent } from "@/lib/content";
+import { getContent, normalizeFee, saveContent, type SiteContent } from "@/lib/content";
 import { str } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -32,6 +32,7 @@ export async function PUT(req: Request) {
     announcement: str(b.announcement ?? current.announcement, 200),
     email: str(b.email ?? current.email, 160),
     bannerUrl: str(b.bannerUrl ?? current.bannerUrl, 300),
+    activationFee: normalizeFee(b.activationFee ?? current.activationFee, current.activationFee),
     replyWindow: str(b.replyWindow ?? current.replyWindow, 40),
     capacity: Math.max(1, Math.min(10000, Number(b.capacity ?? current.capacity) || 40)),
     hero: {

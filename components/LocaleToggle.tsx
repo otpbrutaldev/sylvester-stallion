@@ -2,58 +2,82 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+import { isLocale, LOCALE_COOKIE, LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/meta";
 
-export function LocaleToggle({ initial }: { initial: Locale }) {
+type Selection = Locale | "auto";
+
+function cookieSelection(): Selection {
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]*)`));
+  const value = match ? decodeURIComponent(match[1]) : "";
+  return isLocale(value) ? value : "auto";
+}
+
+export function LocaleToggle({
+  initial,
+  initialAuto,
+  label,
+  autoLabel,
+}: {
+  initial: Locale;
+  /** True when the server resolved the locale from the device, not a cookie. */
+  initialAuto: boolean;
+  label: string;
+  autoLabel: string;
+}) {
   const router = useRouter();
-  const [locale, setLocale] = useState<Locale>(initial);
+  const serverSelection: Selection = initialAuto ? "auto" : initial;
+  const [selection, setSelection] = useState<Selection>(serverSelection);
 
-  // Follow server refreshes (e.g. another tab flipped the cookie).
+  // Follow server refreshes and other tabs.
   useEffect(() => {
-    setLocale(initial);
-  }, [initial]);
+    setSelection(serverSelection);
+  }, [serverSelection]);
 
   useEffect(() => {
-    const onFocus = () => {
-      const match = document.cookie.match(/(?:^|;\s*)ss_locale=(en|es)/);
-      const stored = match ? (match[1] as Locale) : null;
-      if (stored && stored !== locale) {
-        setLocale(stored);
-        router.refresh();
-      }
+    const sync = () => {
+      const stored = cookieSelection();
+      const server: Selection = initialAuto ? "auto" : initial;
+      setSelection(stored);
+      if (stored !== server) router.refresh();
     };
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
-  }, [locale, router]);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [initial, initialAuto, router]);
 
-  function pick(next: Locale) {
-    if (next === locale) return;
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-    setLocale(next);
+  function pick(next: Selection) {
+    if (next === selection) return;
+    document.cookie =
+      next === "auto"
+        ? `${LOCALE_COOKIE}=; path=/; max-age=0; samesite=lax`
+        : `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    setSelection(next);
     router.refresh();
   }
 
   return (
-    <div
-      className="flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5 text-[11px] font-semibold uppercase tracking-wider"
-      role="group"
-      aria-label="Language / Idioma"
-    >
-      {(["en", "es"] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          onClick={() => pick(code)}
-          aria-pressed={locale === code}
-          aria-label={code === "en" ? "English" : "Español"}
-          className={[
-            "rounded-md px-2 py-1 transition",
-            locale === code ? "bg-gold-500 text-ink-950" : "text-white/55 hover:text-white",
-          ].join(" ")}
-        >
-          {code}
-        </button>
-      ))}
-    </div>
+    <label className="relative inline-flex items-center">
+      <span className="sr-only">{label}</span>
+      <select
+        value={selection}
+        onChange={(e) => pick(e.target.value as Selection)}
+        aria-label={label}
+        title={label}
+        className="max-w-[9.5rem] cursor-pointer appearance-none rounded-lg border border-white/10 bg-ink-900 py-1.5 pe-7 ps-2.5 text-xs font-semibold text-white/80 outline-none transition hover:border-white/25 focus:border-gold-500/60 sm:max-w-none"
+      >
+        <option value="auto">{autoLabel}</option>
+        {LOCALES.map((code) => (
+          <option key={code} value={code}>
+            {LOCALE_META[code].label}
+          </option>
+        ))}
+      </select>
+      <span aria-hidden className="pointer-events-none absolute end-2 text-[9px] text-white/40">
+        ▼
+      </span>
+    </label>
   );
 }

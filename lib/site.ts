@@ -1,5 +1,5 @@
 import { TIER_META, type BookingTier } from "./types";
-import type { Locale } from "./i18n";
+import { intlLocale, type Locale } from "./i18n/meta";
 
 export const SITE = {
   name: "Sylvester Stallion",
@@ -48,7 +48,7 @@ export function tierPrice(t: BookingTier): string {
 }
 
 function dateLocale(locale: Locale): string {
-  return locale === "es" ? "es-ES" : "en-US";
+  return intlLocale(locale);
 }
 
 export function formatDate(iso: string, locale: Locale = "en"): string {

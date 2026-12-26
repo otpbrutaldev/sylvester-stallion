@@ -6,7 +6,7 @@ import { useState } from "react";
 import { LocaleToggle } from "./LocaleToggle";
 import type { Dict, Locale } from "@/lib/i18n";
 
-export function Nav({ locale, t }: { locale: Locale; t: Dict }) {
+export function Nav({ locale, auto, t }: { locale: Locale; auto: boolean; t: Dict }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -53,14 +53,14 @@ export function Nav({ locale, t }: { locale: Locale; t: Dict }) {
               </Link>
             );
           })}
-          <LocaleToggle initial={locale} />
-          <Link href="/booking" className="btn-gold ml-2 !px-4 !py-2">
+          <LocaleToggle initial={locale} initialAuto={auto} label={t.nav.language} autoLabel={t.nav.auto} />
+          <Link href="/booking" className="btn-gold ms-2 !px-4 !py-2">
             {t.nav.book}
           </Link>
         </nav>
 
         <div className="flex items-center gap-2 md:hidden">
-          <LocaleToggle initial={locale} />
+          <LocaleToggle initial={locale} initialAuto={auto} label={t.nav.language} autoLabel={t.nav.auto} />
           <button
             type="button"
             aria-label={t.nav.menu}

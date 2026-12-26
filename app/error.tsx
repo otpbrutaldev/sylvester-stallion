@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { dict, isLocale, type Locale } from "@/lib/i18n";
+import { dirFor } from "@/lib/i18n/meta";
 
 export default function GlobalError({
   error,
@@ -12,11 +13,15 @@ export default function GlobalError({
 }) {
   const [locale, setLocale] = useState<Locale>("en");
 
-  // The root layout stamps <html lang> from the locale cookie.
+  // The root layout stamps <html lang> from the locale cookie or device headers.
   useEffect(() => {
-    const lang = document.documentElement.lang;
+    const lang = document.documentElement.lang.toLowerCase().split("-")[0];
     if (isLocale(lang)) setLocale(lang);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dir = dirFor(locale);
+  }, [locale]);
 
   useEffect(() => {
     console.error(error);

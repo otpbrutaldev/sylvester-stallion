@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { Dict, Locale } from "@/lib/i18n";
+import { intlLocale } from "@/lib/i18n/meta";
 
 export interface PublicGiveaway {
   id: string;
@@ -20,7 +21,7 @@ function when(iso: string, locale: Locale) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? iso
-    : d.toLocaleString(locale === "es" ? "es-ES" : "en-US", {
+    : d.toLocaleString(intlLocale(locale), {
         month: "short",
         day: "numeric",
         hour: "numeric",

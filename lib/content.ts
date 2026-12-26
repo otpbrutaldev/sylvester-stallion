@@ -28,6 +28,8 @@ export interface SiteContent {
   capacity: number;
   replyWindow: string;
   bannerUrl: string;
+  /** Single package activation fee shown everywhere instead of per-tier prices. */
+  activationFee: number;
   gifts: GiftItem[];
   updatedAt: string;
 }
@@ -68,9 +70,17 @@ export const DEFAULT_CONTENT: SiteContent = {
   capacity: 40,
   replyWindow: "< 24h",
   bannerUrl: "/banner.jpg",
+  activationFee: TIER_META.standard.price,
   gifts: [],
   updatedAt: new Date(0).toISOString(),
 };
+
+/** Keep the fee a sane whole-dollar amount (0 is allowed for "free activation"). */
+export function normalizeFee(value: unknown, fallback: number): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(1_000_000, Math.round(n)));
+}
 
 /** Read the live site content, falling back to defaults on a cold store. */
 export async function getContent(): Promise<SiteContent> {
@@ -82,6 +92,7 @@ export async function getContent(): Promise<SiteContent> {
     ...stored,
     // Migrate the old placeholder path to the real banner photo.
     bannerUrl: !stored.bannerUrl || stored.bannerUrl === "/banner.svg" ? DEFAULT_CONTENT.bannerUrl : stored.bannerUrl,
+    activationFee: normalizeFee(stored.activationFee, DEFAULT_CONTENT.activationFee),
     hero: { ...DEFAULT_CONTENT.hero, ...stored.hero },
     socials: { ...DEFAULT_CONTENT.socials, ...stored.socials },
     tiers: Array.isArray(stored.tiers) && stored.tiers.length > 0 ? stored.tiers : DEFAULT_CONTENT.tiers,
@@ -95,6 +106,7 @@ export async function saveContent(next: SiteContent): Promise<SiteContent> {
   const clean: SiteContent = {
     ...next,
     updatedAt: new Date().toISOString(),
+    activationFee: normalizeFee(next.activationFee, DEFAULT_CONTENT.activationFee),
     tiers: next.tiers
       .filter((t) => t.label.trim().length > 0)
       .map((t) => ({

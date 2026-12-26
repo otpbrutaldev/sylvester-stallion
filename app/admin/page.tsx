@@ -10,5 +10,11 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const authed = await isAdmin();
-  return authed ? <AdminApp /> : <AdminLogin />;
+  // The admin desk is English-only and always reads left-to-right, even when
+  // the public site is in an RTL locale such as Arabic.
+  return (
+    <div dir="ltr" lang="en" className="text-left">
+      {authed ? <AdminApp /> : <AdminLogin />}
+    </div>
+  );
 }

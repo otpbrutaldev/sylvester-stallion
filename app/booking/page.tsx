@@ -36,9 +36,14 @@ export default async function BookingPage({
           <div className="mt-8 space-y-3">
             {tiers.map((meta) => (
               <div key={meta.id} className="card !p-4">
-                <div className="flex items-baseline justify-between">
+                <div className="flex items-start justify-between gap-3">
                   <div className="font-semibold text-white">{meta.label}</div>
-                  <div className="font-display text-lg font-bold text-gold-300">{money(meta.price)}</div>
+                  <div className="text-right">
+                    <div className="font-display text-lg font-bold text-gold-300">{money(content.activationFee)}</div>
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+                      {t.common.activationFee}
+                    </div>
+                  </div>
                 </div>
                 <div className="mt-1 text-sm text-white/50">{meta.blurb}</div>
                 {meta.perks.length > 0 && (
@@ -57,7 +62,13 @@ export default async function BookingPage({
           </div>
         </div>
 
-        <BookingForm tiers={tiers} slots={content.slots} initialTier={initial} t={t} />
+        <BookingForm
+          tiers={tiers}
+          slots={content.slots}
+          initialTier={initial}
+          activationFee={content.activationFee}
+          t={t}
+        />
       </div>
     </div>
   );

@@ -120,6 +120,29 @@ export function ContentEditor({
       </div>
 
       <div className="card space-y-4">
+        <h3 className="font-display text-lg font-bold text-white">Pricing</h3>
+        <div className="grid items-end gap-4 sm:grid-cols-[220px_1fr]">
+          <div>
+            <label className="label" htmlFor="c-fee">Package activation fee (USD)</label>
+            <input
+              id="c-fee"
+              className="input"
+              type="number"
+              min={0}
+              max={1000000}
+              step={1}
+              value={draft.activationFee}
+              onChange={(e) => set("activationFee", Math.max(0, Math.round(Number(e.target.value) || 0)))}
+            />
+          </div>
+          <p className="text-xs leading-relaxed text-white/45">
+            This single amount is shown on the dashboard, the booking page and the booking form instead of
+            per-tier prices. Changes apply as soon as you save.
+          </p>
+        </div>
+      </div>
+
+      <div className="card space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-lg font-bold text-white">Tiers</h3>
           <button
@@ -143,7 +166,7 @@ export function ContentEditor({
         </div>
         {draft.tiers.map((t, i) => (
           <div key={t.id} className="rounded-xl border border-white/10 bg-ink-900/50 p-4">
-            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_130px_auto]">
+            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
               <div>
                 <label className="label">Label</label>
                 <input className="input" value={t.label} onChange={(e) => setTier(i, { label: e.target.value })} />
@@ -151,10 +174,6 @@ export function ContentEditor({
               <div>
                 <label className="label">Blurb</label>
                 <input className="input" value={t.blurb} onChange={(e) => setTier(i, { blurb: e.target.value })} />
-              </div>
-              <div>
-                <label className="label">Price $</label>
-                <input className="input" type="number" min={0} step={1} value={t.price} onChange={(e) => setTier(i, { price: Number(e.target.value) })} />
               </div>
               <div className="flex items-end">
                 <button

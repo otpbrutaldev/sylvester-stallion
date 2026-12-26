@@ -16,26 +16,56 @@ Deploys to Vercel as-is.
 | `/admin` | The desk — cookie login, everything below |
 | `/offline` | PWA offline fallback |
 
-## Language switch (EN / ES)
+## Languages (auto-detect + 14 locales)
 
-The **EN / ES** toggle sits in the top nav (desktop and mobile). Picking a
-language writes a 1-year `ss_locale` cookie (`path=/`, `SameSite=Lax`), then
-calls `router.refresh()` so the server re-renders the page in place without
-losing form state. A cold browser defaults to English, and `<html lang>` follows
-the choice.
+On a first visit — or whenever the `ss_locale` cookie is cleared — the server
+picks the language from the request itself:
 
-- `lib/i18n.ts` — `en` / `es` dictionaries covering nav, dashboard labels and
-  CTAs, booking, meet & greet, chat, giveaways, contact, footer, 404, offline,
-  and error screens.
-- `lib/locale.ts` — server reader (`getLocale`, `getDict`) for App Router pages.
-- `components/LocaleToggle.tsx` — the toggle; also follows cookie changes made
-  in another tab when the window regains focus.
-- Dates (`formatDate`, `formatWhen`) and giveaway timestamps render in the
-  active locale.
+1. **Device language** — `Accept-Language`, ranked by q-value, mapping regional
+   tags to their base language (`es-MX` → `es`, `pt-BR` → `pt`, `zh-TW` → `zh`).
+2. **Location fallback** — only when the device language is not one the site
+   speaks: Vercel's `x-vercel-ip-country` → language, then
+   `x-vercel-ip-timezone`, then English.
+
+Supported locales (picker shows native names): English, Español, Français,
+Deutsch, Português, Italiano, Nederlands, Polski, Русский, Türkçe, العربية,
+हिन्दी, 中文, 日本語. العربية renders right-to-left (`<html dir="rtl">`).
+
+The language picker sits in the top nav (desktop and mobile) with **Auto
+(device)** first. Picking a language writes a 1-year `ss_locale` cookie
+(`path=/`, `SameSite=Lax`) that overrides auto-detection on every later visit;
+picking Auto clears the cookie so the next request auto-detects again. Either
+choice calls `router.refresh()` so the server re-renders in place without losing
+form state. `<html lang>` and `dir` follow the resolved locale, and the admin
+desk is pinned to English / LTR.
+
+- `lib/i18n/meta.ts` — locale list, native names, Intl date locales, direction,
+  cookie name, `isLocale` — safe to import in client components.
+- `lib/i18n/index.ts` + `lib/i18n/<code>.ts` — the 14 dictionaries (nav,
+  dashboard labels and CTAs, booking, meet & greet, chat, giveaways, contact,
+  footer, 404, offline, error; shared labels incl. the activation fee).
+- `lib/locale.ts` — `localeFromAcceptLanguage`, `localeFromCountry`,
+  `localeFromTimezone`, `detectLocale`, `getLocaleState`
+  (`{ locale, auto }`), `getLocale`, `getDict`.
+- `components/LocaleToggle.tsx` — Auto + language picker; also follows cookie
+  changes made in another tab when the window regains focus.
+- Dates (`formatDate`, `formatWhen`), giveaway timestamps and `Intl` formatting
+  use the active locale.
 
 Content edited in **Admin → Site Content** (hero lines, tiers, cities, brand,
-announcement) and admin-created giveaways/gifts are stored once and shown as
-entered in both languages. The admin desk UI itself stays in English.
+announcement, activation fee) and admin-created giveaways/gifts are stored once
+and shown as entered in every language.
+
+## Pricing — package activation fee
+
+The public site no longer shows per-tier prices. Instead it shows one
+admin-editable **package activation fee** (`SiteContent.activationFee`, default
+$149): on the dashboard tier cards and stat hint, the booking page tier cards,
+and the booking form tier picker and submit label. Change it in
+**Admin → Site Content → Pricing → Package activation fee (USD)** and save; the
+public pages update on the next load. The API clamps it to a whole dollar amount
+from 0 to 1,000,000. `TierContent.price` stays in stored tiers only for
+backwards compatibility — it is no longer edited or displayed.
 
 ## Admin desk (`/admin`)
 
@@ -53,8 +83,9 @@ Tabs:
 - **Giveaways** — create a draw with an uploaded image or a gift from the
   gallery, draw a winner, delete.
 - **Site Content** — hero lines + paragraph, announcement bar, brand name,
-  tiers (add/remove, label/price/blurb/perks), cities, booking slots, seat cap,
-  reply-window stat, public email, social links, banner URL.
+  package activation fee, tiers (add/remove, label/blurb/perks), cities,
+  booking slots, seat cap, reply-window stat, public email, social links,
+  banner URL.
 - **Gift Gallery** — upload gift images (PNG/JPEG/WebP/GIF, ≤1.6 MB), name them,
   they show in the gallery and can be attached to any giveaway.
 
@@ -140,5 +171,6 @@ app/                routes, API handlers, layout, metadata, manifest
 components/         Nav, Footer, Banner, forms, chat, giveaways
 components/admin/   login, desk shell, inbox, content editor, giveaway/gift admin
 lib/                types, store adapter, content model, auth, validation, site constants
-public/             banner.svg, favicon.svg, sw.js, icons/
+lib/i18n/           14 locale dictionaries + meta (names, Intl locales, direction)
+public/             banner.jpg, banner.svg, favicon.svg, sw.js, icons/
 ```

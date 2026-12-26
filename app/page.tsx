@@ -63,7 +63,11 @@ export default async function DashboardPage() {
       </section>
 
       <section className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label={t.home.statTiers} value={String(content.tiers.length)} hint={`${money(Math.min(...content.tiers.map((x) => x.price)))}`} />
+        <StatCard
+          label={t.home.statTiers}
+          value={String(content.tiers.length)}
+          hint={`${t.common.activationFee} ${money(content.activationFee)}`}
+        />
         <StatCard label={t.home.statDraws} value={String(liveDraws.length)} hint={t.home.statDrawsHint} />
         <StatCard
           label={t.home.statNext}
@@ -83,11 +87,16 @@ export default async function DashboardPage() {
         <div className="grid gap-5 md:grid-cols-3">
           {content.tiers.map((meta, i) => (
             <div key={meta.id} className="card flex flex-col">
-              <div className="flex items-baseline justify-between">
+              <div className="flex items-start justify-between gap-3">
                 <h3 className="font-display text-xl font-bold text-white">{meta.label}</h3>
-                <span className="font-display text-2xl font-bold text-gold-300">
-                  {money(meta.price)}
-                </span>
+                <div className="text-right">
+                  <div className="font-display text-2xl font-bold text-gold-300">
+                    {money(content.activationFee)}
+                  </div>
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+                    {t.common.activationFee}
+                  </div>
+                </div>
               </div>
               <p className="muted mt-2">{meta.blurb}</p>
               <ul className="mt-4 space-y-2 text-sm text-white/65">
